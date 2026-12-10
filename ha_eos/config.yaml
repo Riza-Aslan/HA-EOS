@@ -1,0 +1,36 @@
+# https://developers.home-assistant.io/docs/add-ons/configuration
+name: "HA-EOS"
+version: "0.1.0"
+slug: "ha_eos"
+description: "Akkudoktor-EOS mit Einrichtungsassistent: Sensoren aus Home Assistant auswählen, fertig."
+url: "https://github.com/Riza-Aslan/HA-EOS"
+
+arch:
+  - aarch64
+  - amd64
+
+startup: "application"
+init: false
+boot: "auto"
+
+# Read sensors, write the plan sensors
+homeassistant_api: true
+
+# The assistant is only reachable through Home Assistant (ingress)
+ingress: true
+ingress_port: 8099
+panel_icon: "mdi:home-lightning-bolt"
+panel_title: "HA-EOS"
+
+# The EOS REST API has no login. It stays closed unless you map a port here on purpose.
+ports:
+  8503/tcp: null
+ports_description:
+  8503/tcp: "EOS REST API (ohne Anmeldung, nur bei Bedarf freigeben)"
+
+backup_exclude:
+  - /data/cache
+  - /data/output
+
+options: {}
+schema: {}

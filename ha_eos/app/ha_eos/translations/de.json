@@ -1,0 +1,275 @@
+{
+  "ui": {
+    "title": "HA-EOS",
+    "subtitle": "Einrichtung für Akkudoktor-EOS",
+    "eos_ok": "EOS läuft",
+    "eos_down": "EOS antwortet noch nicht. Nach dem Start dauert das bis zu einer Minute.",
+    "ha_down": "Home Assistant ist nicht erreichbar. Sensoren lassen sich gerade nicht auswählen.",
+    "expert": "Expertenansicht",
+    "expert_hint": "Öffnet EOSdash mit allen Einstellungen von EOS.",
+    "back": "Zurück",
+    "save": "Speichern und weiter",
+    "skip": "Überspringen",
+    "saving": "Speichere …",
+    "optional": "freiwillig",
+    "done": "erledigt",
+    "skipped": "übersprungen",
+    "open": "offen",
+    "more": "Mehr dazu",
+    "use_ha_location": "Standort aus Home Assistant übernehmen",
+    "add_plane": "Weitere Fläche hinzufügen",
+    "remove": "Entfernen",
+    "plane": "Fläche",
+    "north": "Nord",
+    "east": "Ost",
+    "south": "Süd",
+    "west": "West",
+    "choose": "Sensor auswählen",
+    "add_entity": "Zähler hinzufügen",
+    "close": "Schließen",
+    "search": "Suchen nach Name, Gerät oder Raum",
+    "show_all": "Alle Entitäten zeigen, nicht nur passende",
+    "suggested": "aus deinem Energie-Dashboard",
+    "none_found": "Nichts Passendes gefunden.",
+    "loading": "Lade …",
+    "eos_error": "Gespeichert, aber EOS hat die Werte nicht angenommen:",
+    "finish": "Prüfen und starten",
+    "finish_intro": "HA-EOS schickt jetzt die aktuellen Werte an EOS und lässt einen echten Plan rechnen. Das dauert bis zu einer Minute.",
+    "finish_missing": "Diese Schritte fehlen noch:",
+    "run": "Jetzt prüfen und Plan berechnen",
+    "running": "EOS rechnet …",
+    "run_ok": "Es läuft. EOS hat einen Plan berechnet.",
+    "run_failed": "Der Plan ist gescheitert:",
+    "measurements": "Werte aus Home Assistant",
+    "sent": "angekommen",
+    "not_sent": "kein brauchbarer Wert",
+    "totals": "Der Plan in Zahlen",
+    "pv_kwh": "PV-Ertrag",
+    "load_kwh": "Verbrauch",
+    "grid_import_kwh": "Netzbezug",
+    "grid_export_kwh": "Einspeisung",
+    "costs": "Kosten",
+    "revenue": "Erlöse",
+    "devices": "Was EOS gerade will",
+    "then": "danach",
+    "from": "ab",
+    "chart": "Verlauf",
+    "legend_pv": "PV",
+    "legend_load": "Verbrauch",
+    "legend_soc": "Ladestand",
+    "next_steps": "So geht es weiter",
+    "next_steps_text": "EOS rechnet ab jetzt alle paar Minuten neu. Je Gerät gibt es in Home Assistant einen Sensor wie sensor.ha_eos_battery1_mode mit dem gewünschten Modus. EOS schaltet nichts selbst: Was dein Speicher bei welchem Modus tun soll, legst du mit einer Automation fest.",
+    "chart_help": "PV und Verbrauch je Stunde, oberer Rand = {max} kWh. Ladestand von 0 bis 100 %."
+  },
+  "errors": {
+    "required": "Bitte ausfüllen.",
+    "number": "Bitte eine Zahl eintragen.",
+    "range": "Der Wert muss zwischen {min} und {max} liegen.",
+    "choice": "Bitte eine der Möglichkeiten wählen.",
+    "entity": "Das ist keine gültige Entität.",
+    "soc_order": "Die obere Grenze muss über der unteren liegen."
+  },
+  "checks": {
+    "missing": "Diese Entität gibt es in Home Assistant nicht (mehr).",
+    "unavailable": "Liefert gerade keinen Wert (Zustand: {state}).",
+    "not_numeric": "Der Zustand „{state}“ ist keine Zahl.",
+    "soc_range": "{state} {unit} passt nicht zu einem Ladestand. Erwartet wird 0 bis 100 %.",
+    "soc_ok": "Passt: Ladestand {percent} %.",
+    "soc_factor": "Passt: Der Wert {state} wird als {percent} % gelesen.",
+    "soc_no_unit": "Ohne Einheit. HA-EOS liest {state} als {percent} %. Stimmt das?",
+    "energy_is_power": "Das ist eine Leistung ({unit}), kein Zähler. Gebraucht wird ein Zählerstand in kWh.",
+    "energy_unit": "Die Einheit „{unit}“ passt nicht. Gebraucht wird Wh, kWh oder MWh.",
+    "energy_not_total": "Zählerstand {kwh} kWh, aber die Entität ist nicht als fortlaufender Zähler gekennzeichnet. Setzt sie sich täglich zurück, wird die Auswertung ungenau.",
+    "energy_ok": "Passt: Zählerstand {kwh} kWh.",
+    "stale": "Zählerstand {kwh} kWh, aber seit {hours} Stunden unverändert gemeldet."
+  },
+  "modes": {
+    "idle": "Ruhen",
+    "self_consumption": "Eigenverbrauch",
+    "non_export": "Eigenverbrauch ohne Einspeisung aus dem Speicher",
+    "forced_charge": "Laden aus dem Netz",
+    "forced_discharge": "Entladen ins Netz",
+    "peak_shaving": "Lastspitzen kappen"
+  },
+  "options": {
+    "source": {
+      "fixed": {
+        "label": "Fester Preis",
+        "help": "Du zahlst rund um die Uhr denselben Preis pro kWh."
+      },
+      "energycharts": {
+        "label": "Dynamischer Tarif",
+        "help": "Dein Preis folgt stündlich der Strombörse, etwa bei Tibber, Octopus oder aWATTar. Die Börsenpreise holt EOS von Energy-Charts."
+      }
+    }
+  },
+  "steps": {
+    "location": {
+      "title": "Standort",
+      "intro": "EOS braucht den Standort für Wetter und Sonnenstand. Die Werte sind aus deinem Home Assistant vorbelegt.",
+      "fields": {
+        "latitude": {
+          "label": "Breitengrad",
+          "help": "Nord-Süd-Position deines Hauses in Grad.",
+          "more": "Beispiel Berlin: 52,52. Der Wert steht in Home Assistant unter Einstellungen → System → Allgemein. Zwei Nachkommastellen reichen."
+        },
+        "longitude": {
+          "label": "Längengrad",
+          "help": "Ost-West-Position deines Hauses in Grad.",
+          "more": "Beispiel Berlin: 13,40. Östlich von Greenwich ist der Wert positiv."
+        }
+      }
+    },
+    "plant": {
+      "title": "Deine Anlage",
+      "intro": "Was soll EOS einplanen? Danach fragt der Assistent nur noch, was zu deiner Anlage gehört.",
+      "fields": {
+        "has_pv": {
+          "label": "Ich habe eine PV-Anlage",
+          "help": "Auch ein Balkonkraftwerk zählt."
+        },
+        "has_battery": {
+          "label": "Ich habe einen Batteriespeicher",
+          "help": "Ein Heimspeicher, dessen Laden und Entladen EOS planen soll.",
+          "more": "Ohne Speicher rechnet EOS trotzdem Prognosen für PV, Verbrauch und Preis. Zu steuern gibt es dann aber nichts."
+        }
+      }
+    },
+    "pv": {
+      "title": "PV-Anlage",
+      "intro": "Jede Dachseite mit eigener Ausrichtung ist eine Fläche. Ein Ost-West-Dach sind also zwei Flächen.",
+      "fields": {
+        "planes": {
+          "label": "Flächen"
+        },
+        "name": {
+          "label": "Name",
+          "help": "Nur für dich, zum Beispiel „Süddach“ oder „Garage“."
+        },
+        "peakpower": {
+          "label": "Leistung der Module",
+          "help": "Summe der Modulleistung dieser Fläche in kWp.",
+          "more": "Steht auf Angebot oder Rechnung. Zehn Module mit je 430 Wp sind 4,3 kWp."
+        },
+        "azimuth": {
+          "label": "Ausrichtung",
+          "help": "Himmelsrichtung, in die die Module schauen. Süden ist 180°.",
+          "more": "Norden 0°, Osten 90°, Süden 180°, Westen 270°. Südwest liegt dazwischen bei 225°."
+        },
+        "tilt": {
+          "label": "Neigung",
+          "help": "Winkel der Module gegen die Waagerechte.",
+          "more": "0° liegt flach, 90° hängt senkrecht an der Wand. Ein übliches Satteldach hat 30 bis 45°."
+        },
+        "inverter_paco": {
+          "label": "Leistung des Wechselrichters",
+          "help": "Was der Wechselrichter dieser Fläche höchstens ins Hausnetz abgibt, in Watt.",
+          "more": "Steht als AC-Nennleistung auf dem Typenschild. Ein Balkonkraftwerk hat meist 800 W. Hängen mehrere Flächen an einem Wechselrichter, teile seine Leistung auf die Flächen auf."
+        }
+      }
+    },
+    "battery": {
+      "title": "Batteriespeicher",
+      "intro": "Die Eckdaten stehen im Datenblatt deines Speichers. Wichtig ist am Ende der Sensor für den Ladestand.",
+      "fields": {
+        "capacity_kwh": {
+          "label": "Kapazität",
+          "help": "Wie viel Energie der Speicher fasst, in kWh.",
+          "more": "Nimm die nutzbare Kapazität aus dem Datenblatt. Beispiel: ein Speicher mit 10 kWh."
+        },
+        "max_charge_w": {
+          "label": "Ladeleistung",
+          "help": "Mit wie viel Watt der Speicher höchstens lädt."
+        },
+        "max_discharge_w": {
+          "label": "Entladeleistung",
+          "help": "Wie viel Watt der Speicher höchstens abgibt."
+        },
+        "ac_charge_w": {
+          "label": "Laden aus dem Netz",
+          "help": "Mit wie viel Watt der Speicher aus dem Stromnetz laden kann. 0 heißt: gar nicht.",
+          "more": "Viele Hybrid-Wechselrichter können den Speicher bei günstigem Strom aus dem Netz laden. Kann deiner das nicht oder willst du es nicht, trag 0 ein."
+        },
+        "min_soc": {
+          "label": "Untere Grenze",
+          "help": "Tiefer soll EOS den Speicher nicht entladen.",
+          "more": "10 % ist ein üblicher Wert und schont den Akku."
+        },
+        "max_soc": {
+          "label": "Obere Grenze",
+          "help": "Höher soll EOS den Speicher nicht laden."
+        },
+        "soc_entity": {
+          "label": "Sensor für den Ladestand",
+          "help": "Der Sensor in Home Assistant, der zeigt, wie voll dein Speicher ist.",
+          "more": "EOS muss wissen, wie voll der Speicher gerade ist, sonst plant es am Bedarf vorbei. HA-EOS rechnet Prozent selbst in das Format von EOS um. Einen Template-Sensor brauchst du nicht."
+        }
+      }
+    },
+    "price": {
+      "title": "Strompreis",
+      "intro": "Aus Preis und Einspeisevergütung berechnet EOS, wann sich Laden, Entladen und Einspeisen lohnt.",
+      "fields": {
+        "source": {
+          "label": "Dein Tarif"
+        },
+        "bidding_zone": {
+          "label": "Preiszone",
+          "help": "Deutschland und Luxemburg: DE-LU. Österreich: AT."
+        },
+        "fee_per_kwh": {
+          "label": "Aufschläge pro kWh",
+          "help": "Netzentgelt, Steuern, Umlagen und der Aufschlag deines Anbieters zusammen, ohne Mehrwertsteuer.",
+          "more": "Der Börsenpreis ist nur ein Teil deines Strompreises. Dein Anbieter nennt die festen Bestandteile je kWh im Tarif oder auf der Rechnung. In Deutschland sind es oft 14 bis 20 Cent netto."
+        },
+        "vat_percent": {
+          "label": "Mehrwertsteuer",
+          "help": "Wird auf Börsenpreis und Aufschläge gerechnet. In Deutschland 19 %."
+        },
+        "fixed_price": {
+          "label": "Dein Strompreis",
+          "help": "Arbeitspreis pro kWh, brutto, wie er auf deiner Rechnung steht."
+        },
+        "feed_in": {
+          "label": "Einspeisevergütung",
+          "help": "Was du je eingespeister kWh bekommst. Ohne Vergütung: 0.",
+          "more": "Steht in der Abrechnung deines Netzbetreibers. Für neuere Anlagen bis 10 kWp sind es rund 8 Cent."
+        }
+      }
+    },
+    "load": {
+      "title": "Verbrauch",
+      "intro": "EOS schätzt deinen Verbrauch mit einem Standardprofil. Mit dem Jahresverbrauch stimmt die Größenordnung, mit einem Zähler aus Home Assistant lernt die Schätzung dein echtes Verhalten.",
+      "fields": {
+        "annual_kwh": {
+          "label": "Jahresverbrauch",
+          "help": "Was dein Haushalt im Jahr an Strom verbraucht, in kWh.",
+          "more": "Steht auf der Jahresabrechnung. Ein Haushalt mit vier Personen liegt oft bei 3500 bis 4500 kWh, mit E-Auto oder Wärmepumpe deutlich darüber."
+        },
+        "load_meter_entities": {
+          "label": "Verbrauchszähler",
+          "help": "Ein Zähler, der den gesamten Hausverbrauch in kWh hochzählt.",
+          "more": "Gemeint ist ein Zählerstand, der immer weiter steigt, kein Leistungswert in Watt. Hast du keinen, lass das Feld leer."
+        }
+      }
+    },
+    "meters": {
+      "title": "Zähler",
+      "intro": "Mit diesen Zählern zeichnet EOS auf, was tatsächlich passiert ist. Für den ersten Plan sind sie nicht nötig. Vorschläge stammen aus deinem Energie-Dashboard.",
+      "fields": {
+        "grid_import_entities": {
+          "label": "Netzbezug",
+          "help": "Zähler für den Strom, den du aus dem Netz beziehst."
+        },
+        "grid_export_entities": {
+          "label": "Einspeisung",
+          "help": "Zähler für den Strom, den du ins Netz einspeist."
+        },
+        "pv_production_entities": {
+          "label": "PV-Erzeugung",
+          "help": "Zähler für den Strom, den deine PV-Anlage erzeugt. Bei mehreren Wechselrichtern alle auswählen."
+        }
+      }
+    }
+  }
+}

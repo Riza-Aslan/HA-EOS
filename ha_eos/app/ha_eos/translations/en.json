@@ -1,0 +1,275 @@
+{
+  "ui": {
+    "title": "HA-EOS",
+    "subtitle": "Setup for Akkudoktor-EOS",
+    "eos_ok": "EOS is running",
+    "eos_down": "EOS is not answering yet. After a start this can take up to a minute.",
+    "ha_down": "Home Assistant is not reachable. Sensors cannot be selected right now.",
+    "expert": "Expert view",
+    "expert_hint": "Opens EOSdash with every EOS setting.",
+    "back": "Back",
+    "save": "Save and continue",
+    "skip": "Skip",
+    "saving": "Saving …",
+    "optional": "optional",
+    "done": "done",
+    "skipped": "skipped",
+    "open": "open",
+    "more": "More",
+    "use_ha_location": "Use the location from Home Assistant",
+    "add_plane": "Add another plane",
+    "remove": "Remove",
+    "plane": "Plane",
+    "north": "North",
+    "east": "East",
+    "south": "South",
+    "west": "West",
+    "choose": "Choose sensor",
+    "add_entity": "Add meter",
+    "close": "Close",
+    "search": "Search by name, device or area",
+    "show_all": "Show all entities, not only matching ones",
+    "suggested": "from your energy dashboard",
+    "none_found": "Nothing suitable found.",
+    "loading": "Loading …",
+    "eos_error": "Saved, but EOS did not accept the values:",
+    "finish": "Check and start",
+    "finish_intro": "HA-EOS now sends the current values to EOS and lets it compute a real plan. This takes up to a minute.",
+    "finish_missing": "These steps are still missing:",
+    "run": "Check now and compute a plan",
+    "running": "EOS is computing …",
+    "run_ok": "It works. EOS computed a plan.",
+    "run_failed": "The plan failed:",
+    "measurements": "Values from Home Assistant",
+    "sent": "received",
+    "not_sent": "no usable value",
+    "totals": "The plan in numbers",
+    "pv_kwh": "PV yield",
+    "load_kwh": "Consumption",
+    "grid_import_kwh": "Grid import",
+    "grid_export_kwh": "Feed-in",
+    "costs": "Costs",
+    "revenue": "Revenue",
+    "devices": "What EOS wants right now",
+    "then": "then",
+    "from": "from",
+    "chart": "Course",
+    "legend_pv": "PV",
+    "legend_load": "Consumption",
+    "legend_soc": "State of charge",
+    "next_steps": "What happens next",
+    "next_steps_text": "From now on EOS recomputes every few minutes. For each device Home Assistant gets a sensor such as sensor.ha_eos_battery1_mode with the wanted mode. EOS switches nothing itself: what your battery does in which mode is up to an automation of yours.",
+    "chart_help": "PV and consumption per hour, top edge = {max} kWh. State of charge from 0 to 100 %."
+  },
+  "errors": {
+    "required": "Please fill this in.",
+    "number": "Please enter a number.",
+    "range": "The value must be between {min} and {max}.",
+    "choice": "Please pick one of the options.",
+    "entity": "This is not a valid entity.",
+    "soc_order": "The upper limit must be above the lower limit."
+  },
+  "checks": {
+    "missing": "This entity does not exist in Home Assistant (any more).",
+    "unavailable": "Delivers no value right now (state: {state}).",
+    "not_numeric": "The state “{state}” is not a number.",
+    "soc_range": "{state} {unit} does not look like a state of charge. Expected is 0 to 100 %.",
+    "soc_ok": "Fits: state of charge {percent} %.",
+    "soc_factor": "Fits: the value {state} is read as {percent} %.",
+    "soc_no_unit": "No unit. HA-EOS reads {state} as {percent} %. Is that right?",
+    "energy_is_power": "This is a power value ({unit}), not a meter. Needed is a meter reading in kWh.",
+    "energy_unit": "The unit “{unit}” does not fit. Needed is Wh, kWh or MWh.",
+    "energy_not_total": "Reading {kwh} kWh, but the entity is not marked as a continuous meter. If it resets daily, the evaluation gets imprecise.",
+    "energy_ok": "Fits: meter reading {kwh} kWh.",
+    "stale": "Reading {kwh} kWh, but reported unchanged for {hours} hours."
+  },
+  "modes": {
+    "idle": "Idle",
+    "self_consumption": "Self-consumption",
+    "non_export": "Self-consumption without feeding in from the battery",
+    "forced_charge": "Charge from the grid",
+    "forced_discharge": "Discharge to the grid",
+    "peak_shaving": "Peak shaving"
+  },
+  "options": {
+    "source": {
+      "fixed": {
+        "label": "Fixed price",
+        "help": "You pay the same price per kWh around the clock."
+      },
+      "energycharts": {
+        "label": "Dynamic tariff",
+        "help": "Your price follows the power exchange hour by hour, e.g. Tibber, Octopus or aWATTar. EOS fetches the exchange prices from Energy-Charts."
+      }
+    }
+  },
+  "steps": {
+    "location": {
+      "title": "Location",
+      "intro": "EOS needs the location for weather and the position of the sun. The values are prefilled from your Home Assistant.",
+      "fields": {
+        "latitude": {
+          "label": "Latitude",
+          "help": "North-south position of your home in degrees.",
+          "more": "Example Berlin: 52.52. You find the value in Home Assistant under Settings → System → General. Two decimals are enough."
+        },
+        "longitude": {
+          "label": "Longitude",
+          "help": "East-west position of your home in degrees.",
+          "more": "Example Berlin: 13.40. East of Greenwich the value is positive."
+        }
+      }
+    },
+    "plant": {
+      "title": "Your system",
+      "intro": "What should EOS plan for? After this the assistant only asks what belongs to your system.",
+      "fields": {
+        "has_pv": {
+          "label": "I have a PV system",
+          "help": "A balcony power plant counts too."
+        },
+        "has_battery": {
+          "label": "I have a battery",
+          "help": "A home battery whose charging and discharging EOS should plan.",
+          "more": "Without a battery EOS still forecasts PV, consumption and price. There is just nothing to control."
+        }
+      }
+    },
+    "pv": {
+      "title": "PV system",
+      "intro": "Every roof side with its own orientation is one plane. An east-west roof therefore has two planes.",
+      "fields": {
+        "planes": {
+          "label": "Planes"
+        },
+        "name": {
+          "label": "Name",
+          "help": "Just for you, e.g. “South roof” or “Garage”."
+        },
+        "peakpower": {
+          "label": "Module power",
+          "help": "Total module power of this plane in kWp.",
+          "more": "See your offer or invoice. Ten modules of 430 Wp each are 4.3 kWp."
+        },
+        "azimuth": {
+          "label": "Orientation",
+          "help": "Compass direction the modules face. South is 180°.",
+          "more": "North 0°, east 90°, south 180°, west 270°. South-west lies in between at 225°."
+        },
+        "tilt": {
+          "label": "Tilt",
+          "help": "Angle of the modules against the horizontal.",
+          "more": "0° lies flat, 90° hangs vertically on a wall. A common pitched roof has 30 to 45°."
+        },
+        "inverter_paco": {
+          "label": "Inverter power",
+          "help": "The most the inverter of this plane delivers to the house grid, in watts.",
+          "more": "Printed as rated AC power on the type plate. A balcony power plant usually has 800 W. If several planes share one inverter, split its power across the planes."
+        }
+      }
+    },
+    "battery": {
+      "title": "Battery",
+      "intro": "The key figures are in your battery's data sheet. The important part is the sensor for the state of charge at the end.",
+      "fields": {
+        "capacity_kwh": {
+          "label": "Capacity",
+          "help": "How much energy the battery holds, in kWh.",
+          "more": "Use the usable capacity from the data sheet. Example: a battery with 10 kWh."
+        },
+        "max_charge_w": {
+          "label": "Charge power",
+          "help": "The most watts the battery charges with."
+        },
+        "max_discharge_w": {
+          "label": "Discharge power",
+          "help": "The most watts the battery delivers."
+        },
+        "ac_charge_w": {
+          "label": "Charging from the grid",
+          "help": "With how many watts the battery can charge from the grid. 0 means: not at all.",
+          "more": "Many hybrid inverters can charge the battery from the grid when power is cheap. If yours cannot or you do not want that, enter 0."
+        },
+        "min_soc": {
+          "label": "Lower limit",
+          "help": "EOS should not discharge the battery below this.",
+          "more": "10 % is a common value and protects the battery."
+        },
+        "max_soc": {
+          "label": "Upper limit",
+          "help": "EOS should not charge the battery above this."
+        },
+        "soc_entity": {
+          "label": "Sensor for the state of charge",
+          "help": "The sensor in Home Assistant that shows how full your battery is.",
+          "more": "EOS has to know how full the battery is right now, otherwise it plans past your needs. HA-EOS converts percent into the format EOS wants. You do not need a template sensor."
+        }
+      }
+    },
+    "price": {
+      "title": "Electricity price",
+      "intro": "From price and feed-in tariff EOS works out when charging, discharging and feeding in pay off.",
+      "fields": {
+        "source": {
+          "label": "Your tariff"
+        },
+        "bidding_zone": {
+          "label": "Bidding zone",
+          "help": "Germany and Luxembourg: DE-LU. Austria: AT."
+        },
+        "fee_per_kwh": {
+          "label": "Surcharges per kWh",
+          "help": "Grid fee, taxes, levies and your supplier's markup together, without VAT.",
+          "more": "The exchange price is only one part of your electricity price. Your supplier lists the fixed parts per kWh in the tariff or on the bill. In Germany they often add up to 14 to 20 cents net."
+        },
+        "vat_percent": {
+          "label": "VAT",
+          "help": "Applied to exchange price and surcharges. 19 % in Germany."
+        },
+        "fixed_price": {
+          "label": "Your electricity price",
+          "help": "Price per kWh, gross, as shown on your bill."
+        },
+        "feed_in": {
+          "label": "Feed-in tariff",
+          "help": "What you get per kWh fed in. Without a tariff: 0.",
+          "more": "See the statement of your grid operator. Newer German systems up to 10 kWp get about 8 cents."
+        }
+      }
+    },
+    "load": {
+      "title": "Consumption",
+      "intro": "EOS estimates your consumption with a standard profile. Your yearly consumption gets the scale right, a meter from Home Assistant teaches the estimate your real behaviour.",
+      "fields": {
+        "annual_kwh": {
+          "label": "Yearly consumption",
+          "help": "What your household uses in electricity per year, in kWh.",
+          "more": "See your yearly bill. A household of four often lies at 3500 to 4500 kWh, clearly more with an EV or heat pump."
+        },
+        "load_meter_entities": {
+          "label": "Consumption meter",
+          "help": "A meter that counts the whole household consumption in kWh.",
+          "more": "This means a meter reading that keeps rising, not a power value in watts. If you have none, leave the field empty."
+        }
+      }
+    },
+    "meters": {
+      "title": "Meters",
+      "intro": "With these meters EOS records what really happened. They are not needed for the first plan. Suggestions come from your energy dashboard.",
+      "fields": {
+        "grid_import_entities": {
+          "label": "Grid import",
+          "help": "Meter for the electricity you draw from the grid."
+        },
+        "grid_export_entities": {
+          "label": "Feed-in",
+          "help": "Meter for the electricity you feed into the grid."
+        },
+        "pv_production_entities": {
+          "label": "PV production",
+          "help": "Meter for the electricity your PV system produces. With several inverters select all of them."
+        }
+      }
+    }
+  }
+}

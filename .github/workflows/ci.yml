@@ -1,0 +1,50 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install -r requirements-dev.txt
+      - run: python -m pytest -q tests
+
+  image:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the add-on image
+        run: docker build -t ha-eos ha_eos
+      - name: Standalone, EOS comes up behind the assistant
+        run: |
+          docker run -d --name plain ha-eos
+          probe='import json,urllib.request as u; s=json.load(u.urlopen("http://127.0.0.1:8099/api/state", timeout=20)); print(s["eos"]); raise SystemExit(0 if s["eos"]["ok"] else 1)'
+          for i in $(seq 1 40); do
+            if docker exec plain python -c "$probe"; then exit 0; fi
+            sleep 5
+          done
+          docker logs plain
+          exit 1
+      - name: Add-on mode, only the ingress proxy gets in
+        run: |
+          docker run -d --name addon -e SUPERVISOR_TOKEN=ci -p 8099:8099 ha-eos
+          probe='import json,urllib.request as u; s=json.load(u.urlopen("http://127.0.0.1:8099/api/state", timeout=20)); print(s["eos"]); raise SystemExit(0 if s["eos"]["ok"] else 1)'
+          up=1
+          for i in $(seq 1 40); do
+            if docker exec addon python -c "$probe"; then up=0; break; fi
+            sleep 5
+          done
+          if [ "$up" != 0 ]; then docker logs addon; exit 1; fi
+          code=$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8099/api/state)
+          echo "from outside: $code"
+          test "$code" = 403
