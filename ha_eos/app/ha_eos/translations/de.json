@@ -58,8 +58,11 @@
     "legend_load": "Verbrauch",
     "legend_soc": "Ladestand",
     "next_steps": "So geht es weiter",
-    "next_steps_text": "EOS rechnet ab jetzt alle paar Minuten neu. Je Gerät gibt es in Home Assistant einen Sensor wie sensor.ha_eos_battery1_mode mit dem gewünschten Modus. EOS schaltet nichts selbst: Was dein Speicher bei welchem Modus tun soll, legst du mit einer Automation fest.",
-    "chart_help": "PV und Verbrauch je Stunde, oberer Rand = {max} kWh. Ladestand von 0 bis 100 %."
+    "next_steps_text": "HA-EOS lässt EOS ab jetzt alle paar Minuten neu planen, immer mit den aktuellen Werten aus Home Assistant. Beim nächsten Öffnen startet das Add-on direkt mit EOSdash; über „Einrichtung bearbeiten“ kommst du jederzeit hierher zurück. Je Gerät gibt es in Home Assistant einen Sensor wie sensor.ha_eos_battery1_mode mit dem gewünschten Modus. EOS schaltet nichts selbst.",
+    "chart_help": "PV und Verbrauch je Stunde, oberer Rand = {max} kWh. Ladestand von 0 bis 100 %.",
+    "edit_setup": "Einrichtung bearbeiten",
+    "to_dash": "Zurück zu EOSdash",
+    "open_dash": "EOSdash öffnen"
   },
   "errors": {
     "required": "Bitte ausfüllen.",
@@ -67,7 +70,8 @@
     "range": "Der Wert muss zwischen {min} und {max} liegen.",
     "choice": "Bitte eine der Möglichkeiten wählen.",
     "entity": "Das ist keine gültige Entität.",
-    "soc_order": "Die obere Grenze muss über der unteren liegen."
+    "soc_order": "Die obere Grenze muss über der unteren liegen.",
+    "time": "Bitte eine Uhrzeit wie 07:00 eintragen."
   },
   "checks": {
     "missing": "Diese Entität gibt es in Home Assistant nicht (mehr).",
@@ -81,7 +85,10 @@
     "energy_unit": "Die Einheit „{unit}“ passt nicht. Gebraucht wird Wh, kWh oder MWh.",
     "energy_not_total": "Zählerstand {kwh} kWh, aber die Entität ist nicht als fortlaufender Zähler gekennzeichnet. Setzt sie sich täglich zurück, wird die Auswertung ungenau.",
     "energy_ok": "Passt: Zählerstand {kwh} kWh.",
-    "stale": "Zählerstand {kwh} kWh, aber seit {hours} Stunden unverändert gemeldet."
+    "stale": "Zählerstand {kwh} kWh, aber seit {hours} Stunden unverändert gemeldet.",
+    "plug_on": "Passt: Das Auto ist gerade angesteckt.",
+    "plug_off": "Passt: Das Auto ist gerade nicht angesteckt.",
+    "plug_state": "Der Zustand „{state}“ sagt nicht, ob das Auto angesteckt ist. Gebraucht wird an/aus."
   },
   "modes": {
     "idle": "Ruhen",
@@ -89,7 +96,10 @@
     "non_export": "Eigenverbrauch ohne Einspeisung aus dem Speicher",
     "forced_charge": "Laden aus dem Netz",
     "forced_discharge": "Entladen ins Netz",
-    "peak_shaving": "Lastspitzen kappen"
+    "peak_shaving": "Lastspitzen kappen",
+    "grid_support_import": "Laden",
+    "off": "Aus",
+    "run": "Läuft"
   },
   "options": {
     "source": {
@@ -132,6 +142,11 @@
           "label": "Ich habe einen Batteriespeicher",
           "help": "Ein Heimspeicher, dessen Laden und Entladen EOS planen soll.",
           "more": "Ohne Speicher rechnet EOS trotzdem Prognosen für PV, Verbrauch und Preis. Zu steuern gibt es dann aber nichts."
+        },
+        "has_ev": {
+          "label": "Ich habe ein E-Auto",
+          "help": "EOS plant dann, wann das Auto am günstigsten lädt.",
+          "more": "Wärmepumpe und Haushaltsgeräte wie Spül- oder Waschmaschine kann EOS ebenfalls planen. Dafür gibt es hier noch keinen Schritt; du richtest sie vorerst in EOSdash ein. Eine Wärmepumpe braucht dort vermessene Gebäudewerte, ohne die EOS sie nicht einplant."
         }
       }
     },
@@ -268,6 +283,41 @@
         "pv_production_entities": {
           "label": "PV-Erzeugung",
           "help": "Zähler für den Strom, den deine PV-Anlage erzeugt. Bei mehreren Wechselrichtern alle auswählen."
+        }
+      }
+    },
+    "ev": {
+      "title": "E-Auto",
+      "intro": "EOS legt die Ladezeiten so, dass das Auto zur gewünschten Uhrzeit voll genug ist und der Strom dafür möglichst wenig kostet.",
+      "fields": {
+        "capacity_kwh": {
+          "label": "Akkugröße",
+          "help": "Wie viel Energie der Akku des Autos fasst, in kWh.",
+          "more": "Steht in den Fahrzeugdaten oder in der App des Herstellers. Beispiel: 50 kWh."
+        },
+        "max_charge_w": {
+          "label": "Ladeleistung der Wallbox",
+          "help": "Mit wie viel Watt das Auto zu Hause höchstens lädt.",
+          "more": "11000 W bei einer üblichen 11-kW-Wallbox, 3700 W bei einphasigem Laden, rund 2300 W an der Steckdose."
+        },
+        "target_soc": {
+          "label": "Ziel-Ladestand",
+          "help": "So voll soll das Auto zur Abfahrt mindestens sein."
+        },
+        "ready_by": {
+          "label": "Fertig bis",
+          "help": "Zu dieser Uhrzeit soll das Ziel erreicht sein, jeden Tag.",
+          "more": "EOS kennt nur einen festen Zeitpunkt. HA-EOS schiebt ihn täglich von selbst auf den nächsten Tag."
+        },
+        "ev_soc_entity": {
+          "label": "Sensor für den Ladestand des Autos",
+          "help": "Der Sensor in Home Assistant, der zeigt, wie voll das Auto ist.",
+          "more": "Kommt meist aus der Integration des Herstellers oder aus evcc. Ohne diesen Wert geht EOS von einem leeren Akku aus."
+        },
+        "ev_plugged_entity": {
+          "label": "Sensor „Auto angesteckt“ (freiwillig)",
+          "help": "Ein An/Aus-Sensor, der zeigt, ob das Auto an der Wallbox hängt.",
+          "more": "Ist das Auto nicht angesteckt, lässt HA-EOS es aus dem Plan heraus. Ohne diesen Sensor plant EOS so, als wäre das Auto immer da."
         }
       }
     }

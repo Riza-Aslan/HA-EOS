@@ -117,3 +117,5 @@ svg.chart { width: 100%; height: auto; display: block; }
 svg.chart .tick { font-size: 11px; fill: currentColor; opacity: .7; }
 .legend { display: flex; gap: 1rem; font-size: .88rem; color: var(--muted); margin-top: .3rem; }
 .legend i { display: inline-block; width: .9rem; height: .2rem; vertical-align: middle; margin-right: .3rem; }
+[hidden] { display: none !important; }
+#dash { display: block; width: 100%; height: calc(100vh - 5.5rem); border: 0; background: #fff; }

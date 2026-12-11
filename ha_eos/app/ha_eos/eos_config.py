@@ -9,6 +9,7 @@ paths and value shapes were rewritten for and checked against EOS 0.4.0rc6
 from __future__ import annotations
 
 import re
+from datetime import datetime, timedelta
 from typing import Any
 
 Write = tuple[str, Any]
@@ -16,6 +17,9 @@ Write = tuple[str, Any]
 BATTERY_ID = "battery1"
 INVERTER_ID = "inverter1"
 SOC_KEY = f"{BATTERY_ID}-soc-factor"
+EV_ID = "ev1"
+EV_SOC_KEY = f"{EV_ID}-soc-factor"
+EV_DEADLINE_PATH = f"devices/electric_vehicles/{EV_ID}/min_soc_deadline_datetime"
 
 # EOS refuses to plan without a PV forecast. A plane with 0 kWp gives it a
 # forecast of zero, which is exactly what "no PV" means.
@@ -47,7 +51,7 @@ def meter_key(entity_id: str) -> str:
 
 
 def has(answers: dict[str, Any], what: str) -> bool:
-    """Plant flag from the 'plant' step: has_pv or has_battery."""
+    """Plant flag from the 'plant' step: has_pv, has_battery or has_ev."""
     return bool((answers.get("plant") or {}).get(what))
 
 
@@ -172,6 +176,47 @@ def device_writes(answers: dict[str, Any]) -> list[Write]:
     return [("devices/batteries", batteries), inverters]
 
 
+def ev_answers(answers: dict[str, Any]) -> dict[str, Any]:
+    """The car's answers, empty when there is no car or the step is still open."""
+    return (answers.get("ev") or {}) if has(answers, "has_ev") else {}
+
+
+def next_deadline(ready_by: str, now: datetime) -> str:
+    """The next time the clock shows 'ready_by' (HH:MM), as ISO timestamp.
+
+    EOS wants one fixed moment by which the car is charged; people think in
+    "every morning at seven". The bridge moves the moment on once it has passed.
+    """
+    hour, minute = (int(part) for part in ready_by.split(":")[:2])
+    when = now.replace(hour=hour, minute=minute, second=0, microsecond=0)
+    if when <= now:
+        when += timedelta(days=1)
+    return when.isoformat()
+
+
+def ev_writes(answers: dict[str, Any], now: datetime) -> list[Write]:
+    """The electric car. For EOS a car is a battery with a charge target and a deadline."""
+    if not has(answers, "has_ev"):
+        return [("devices/electric_vehicles", {})]
+    car = ev_answers(answers)
+    if not car:
+        return []  # step not filled in yet
+    return [("devices/electric_vehicles", {
+        EV_ID: {
+            "device_id": EV_ID,
+            "battery_profile": "generic-lfp",
+            "profile_adjustment": {
+                "nominal_capacity_wh": int(round(float(car["capacity_kwh"]) * 1000)),
+                "max_charge_power_w": int(car["max_charge_w"]),
+            },
+            # For a vehicle the lower limit is the charge target at the deadline.
+            "min_soc_percentage": int(car["target_soc"]),
+            "max_soc_percentage": 100,
+            "min_soc_deadline_datetime": next_deadline(car["ready_by"], now),
+        }
+    })]
+
+
 def _meter_keys(answers: dict[str, Any], name: str) -> list[str]:
     step, field, _ = METER_FIELDS[name]
     return [meter_key(e) for e in (answers.get(step) or {}).get(field) or []]
@@ -195,8 +240,11 @@ def meter_writes(answers: dict[str, Any]) -> list[Write]:
     ]
 
 
-def writes_for_step(step_id: str, answers: dict[str, Any]) -> list[Write]:
+def writes_for_step(
+    step_id: str, answers: dict[str, Any], now: datetime | None = None
+) -> list[Write]:
     """The EOS writes that follow from saving one wizard step."""
+    now = now or datetime.now().astimezone()
     battery_known = bool(answers.get("battery")) or not has(answers, "has_battery")
     pv_known = bool((answers.get("pv") or {}).get("planes")) or not has(answers, "has_pv")
 
@@ -210,7 +258,9 @@ def writes_for_step(step_id: str, answers: dict[str, Any]) -> list[Write]:
             writes += pv_writes(answers)
         if pv_known and battery_known:
             writes += device_writes(answers)
-        return writes
+        return writes + ev_writes(answers, now)
+    if step_id == "ev":
+        return ev_writes(answers, now)
     if step_id == "pv":
         return pv_writes(answers) + (device_writes(answers) if battery_known else [])
     if step_id == "battery":

@@ -25,6 +25,9 @@ def measurement_sources(answers: dict[str, Any]) -> list[tuple[str, str, str]]:
         soc_entity = (answers.get("battery") or {}).get("soc_entity")
         if soc_entity:
             sources.append((soc_entity, "soc", eos_config.SOC_KEY))
+    car_soc = eos_config.ev_answers(answers).get("ev_soc_entity")
+    if car_soc:
+        sources.append((car_soc, "soc", eos_config.EV_SOC_KEY))
     for step, field, _ in eos_config.METER_FIELDS.values():
         for entity_id in (answers.get(step) or {}).get(field) or []:
             sources.append((entity_id, "energy", eos_config.meter_key(entity_id)))
@@ -48,6 +51,52 @@ async def push_measurements(ha: HaApi, eos: EosApi, answers: dict[str, Any]) -> 
                 line["error"] = str(err)
         report.append(line)
     return report
+
+
+async def prepare_run(ha: HaApi, eos: EosApi, answers: dict[str, Any]) -> dict[str, Any]:
+    """Things only this run knows. Returns the body for the EOS run request.
+
+    Moves the car's "ready by" moment to the next day once it has passed, and
+    tells EOS whether the car is plugged in. EOS has no setting for "plugged in",
+    it only takes it with a run request; without it the car counts as always there.
+    """
+    car = eos_config.ev_answers(answers)
+    if not car:
+        return {}
+    deadline = eos_config.next_deadline(car["ready_by"], datetime.now().astimezone())
+    current = await eos.get_config(eos_config.EV_DEADLINE_PATH)
+    if not current or datetime.fromisoformat(current) != datetime.fromisoformat(deadline):
+        await eos.put_config(eos_config.EV_DEADLINE_PATH, deadline)
+    plug_entity = car.get("ev_plugged_entity")
+    if not plug_entity or not ha.configured:
+        return {}
+    entity = await ha.state(plug_entity)
+    plugged = units.plugged(entity) if entity else None
+    if plugged is None:
+        return {}  # unknown: plan as if plugged in, like EOS does by itself
+    # Only "now" is known. Unplugged means: leave the car out of this plan.
+    # EOS wants exactly one value per slot.
+    return {"vehicle_available": {eos_config.EV_ID: [plugged] * await eos.control_slots()}}
+
+
+async def plan_once(ha: HaApi, eos: EosApi, answers: dict[str, Any]) -> list[dict[str, Any]]:
+    """One full round: values to EOS, plan, result to Home Assistant."""
+    report = await push_measurements(ha, eos, answers) if ha.configured else []
+    await eos.run(await prepare_run(ha, eos, answers))
+    if ha.configured:
+        await publish_plan(ha, eos)
+    return report
+
+
+async def hold_eos_timer(eos: EosApi) -> None:
+    """Stop EOS from planning on its own clock.
+
+    HA-EOS starts every run itself: only then the fresh values from Home Assistant
+    and the plug state of the car are part of the plan, and EOS does not fill the
+    log with failed runs while the setup is still open.
+    """
+    if await eos.get_config("ems/mode") != "DISABLED":
+        await eos.put_config("ems/mode", "DISABLED")
 
 
 async def publish_plan(ha: HaApi, eos: EosApi) -> int:
@@ -77,10 +126,10 @@ async def run_forever(ha: HaApi, eos: EosApi, store: Any, interval: int) -> None
     """Background loop. Errors are logged and retried on the next round."""
     while True:
         try:
-            answers = store.load()["answers"]
-            if ha.configured and answers:
-                await push_measurements(ha, eos, answers)
-                await publish_plan(ha, eos)
+            data = store.load()
+            await hold_eos_timer(eos)
+            if data["finished"]:
+                await plan_once(ha, eos, data["answers"])
         except (EosError, HaError) as err:
             log.warning("bridge round failed: %s", err)
         except Exception:  # keep the loop alive

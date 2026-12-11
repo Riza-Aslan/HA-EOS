@@ -58,8 +58,11 @@
     "legend_load": "Consumption",
     "legend_soc": "State of charge",
     "next_steps": "What happens next",
-    "next_steps_text": "From now on EOS recomputes every few minutes. For each device Home Assistant gets a sensor such as sensor.ha_eos_battery1_mode with the wanted mode. EOS switches nothing itself: what your battery does in which mode is up to an automation of yours.",
-    "chart_help": "PV and consumption per hour, top edge = {max} kWh. State of charge from 0 to 100 %."
+    "next_steps_text": "From now on HA-EOS has EOS replan every few minutes, always with the current values from Home Assistant. Next time the add-on opens straight into EOSdash; \"Edit setup\" brings you back here at any time. For each device Home Assistant gets a sensor like sensor.ha_eos_battery1_mode with the wanted mode. EOS does not switch anything itself.",
+    "chart_help": "PV and consumption per hour, top edge = {max} kWh. State of charge from 0 to 100 %.",
+    "edit_setup": "Edit setup",
+    "to_dash": "Back to EOSdash",
+    "open_dash": "Open EOSdash"
   },
   "errors": {
     "required": "Please fill this in.",
@@ -67,7 +70,8 @@
     "range": "The value must be between {min} and {max}.",
     "choice": "Please pick one of the options.",
     "entity": "This is not a valid entity.",
-    "soc_order": "The upper limit must be above the lower limit."
+    "soc_order": "The upper limit must be above the lower limit.",
+    "time": "Please enter a time like 07:00."
   },
   "checks": {
     "missing": "This entity does not exist in Home Assistant (any more).",
@@ -81,7 +85,10 @@
     "energy_unit": "The unit “{unit}” does not fit. Needed is Wh, kWh or MWh.",
     "energy_not_total": "Reading {kwh} kWh, but the entity is not marked as a continuous meter. If it resets daily, the evaluation gets imprecise.",
     "energy_ok": "Fits: meter reading {kwh} kWh.",
-    "stale": "Reading {kwh} kWh, but reported unchanged for {hours} hours."
+    "stale": "Reading {kwh} kWh, but reported unchanged for {hours} hours.",
+    "plug_on": "Fits: the car is plugged in right now.",
+    "plug_off": "Fits: the car is not plugged in right now.",
+    "plug_state": "The state \"{state}\" does not say whether the car is plugged in. An on/off value is needed."
   },
   "modes": {
     "idle": "Idle",
@@ -89,7 +96,10 @@
     "non_export": "Self-consumption without feeding in from the battery",
     "forced_charge": "Charge from the grid",
     "forced_discharge": "Discharge to the grid",
-    "peak_shaving": "Peak shaving"
+    "peak_shaving": "Peak shaving",
+    "grid_support_import": "Charging",
+    "off": "Off",
+    "run": "Running"
   },
   "options": {
     "source": {
@@ -132,6 +142,11 @@
           "label": "I have a battery",
           "help": "A home battery whose charging and discharging EOS should plan.",
           "more": "Without a battery EOS still forecasts PV, consumption and price. There is just nothing to control."
+        },
+        "has_ev": {
+          "label": "I have an electric car",
+          "help": "EOS then plans when the car charges cheapest.",
+          "more": "EOS can also plan heat pumps and appliances such as dishwashers. There is no step for them here yet; for now you set them up in EOSdash. A heat pump needs measured building values there, without them EOS leaves it out of the plan."
         }
       }
     },
@@ -268,6 +283,41 @@
         "pv_production_entities": {
           "label": "PV production",
           "help": "Meter for the electricity your PV system produces. With several inverters select all of them."
+        }
+      }
+    },
+    "ev": {
+      "title": "Electric car",
+      "intro": "EOS places the charging times so that the car is full enough at the time you want, at the lowest possible cost.",
+      "fields": {
+        "capacity_kwh": {
+          "label": "Battery size",
+          "help": "How much energy the car battery holds, in kWh.",
+          "more": "See the vehicle data or the manufacturer app. Example: 50 kWh."
+        },
+        "max_charge_w": {
+          "label": "Wallbox charging power",
+          "help": "The highest power in watts the car charges with at home.",
+          "more": "11000 W for a common 11 kW wallbox, 3700 W single-phase, about 2300 W from a socket."
+        },
+        "target_soc": {
+          "label": "Target charge level",
+          "help": "The car should be at least this full when you leave."
+        },
+        "ready_by": {
+          "label": "Ready by",
+          "help": "The target should be reached by this time, every day.",
+          "more": "EOS only knows one fixed moment. HA-EOS moves it to the next day by itself."
+        },
+        "ev_soc_entity": {
+          "label": "Sensor for the car's charge level",
+          "help": "The sensor in Home Assistant that shows how full the car is.",
+          "more": "Usually from the manufacturer integration or from evcc. Without it EOS assumes an empty battery."
+        },
+        "ev_plugged_entity": {
+          "label": "Sensor \"car plugged in\" (optional)",
+          "help": "An on/off sensor that shows whether the car is connected to the wallbox.",
+          "more": "While the car is not plugged in, HA-EOS leaves it out of the plan. Without this sensor EOS plans as if the car were always there."
         }
       }
     }

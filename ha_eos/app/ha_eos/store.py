@@ -7,7 +7,8 @@ import os
 from pathlib import Path
 from typing import Any
 
-EMPTY: dict[str, Any] = {"answers": {}, "done": [], "skipped": [], "last_run": None}
+EMPTY: dict[str, Any] = {"answers": {}, "done": [], "skipped": [], "last_run": None,
+                         "finished": None}
 
 
 class Store:
@@ -19,7 +20,10 @@ class Store:
             data = json.loads(self._path.read_text(encoding="utf-8"))
         except (OSError, ValueError):
             data = {}
-        return {**json.loads(json.dumps(EMPTY)), **(data if isinstance(data, dict) else {})}
+        merged = {**json.loads(json.dumps(EMPTY)), **(data if isinstance(data, dict) else {})}
+        if merged["finished"] is None:  # files written before 0.2.0
+            merged["finished"] = bool((merged["last_run"] or {}).get("ok"))
+        return merged
 
     def save(self, data: dict[str, Any]) -> None:
         self._path.parent.mkdir(parents=True, exist_ok=True)

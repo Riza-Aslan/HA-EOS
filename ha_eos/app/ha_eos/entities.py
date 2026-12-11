@@ -9,6 +9,8 @@ from . import units
 # wizard field -> (kind of value, key in the energy dashboard suggestions)
 FIELD_KINDS: dict[str, tuple[str, str | None]] = {
     "soc_entity": ("soc", None),
+    "ev_soc_entity": ("soc", None),
+    "ev_plugged_entity": ("plug", None),
     "load_meter_entities": ("energy", None),
     "grid_import_entities": ("energy", "grid_import"),
     "grid_export_entities": ("energy", "grid_export"),
@@ -23,6 +25,11 @@ def is_candidate(kind: str, entity: dict[str, Any]) -> bool:
     domain = entity_id.split(".", 1)[0]
     attrs = entity.get("attributes") or {}
     unit = str(attrs.get("unit_of_measurement") or "").lower()
+    if kind == "plug":
+        return domain == "input_boolean" or (
+            domain == "binary_sensor"
+            and attrs.get("device_class") in (None, "plug", "connectivity", "battery_charging")
+        )
     if kind == "soc":
         # "%" alone also matches humidity, valve positions and the like, so a
         # percent value only counts when no other device class claims it.

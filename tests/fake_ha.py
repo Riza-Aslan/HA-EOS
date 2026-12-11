@@ -33,6 +33,10 @@ STATES = {s["entity_id"]: s for s in [
     sensor("sensor.hausverbrauch_gesamt", "20444.1", "kWh", "Hausverbrauch gesamt", "energy", "total_increasing"),
     sensor("sensor.pv_ertrag_heute", "3.2", "kWh", "PV Ertrag heute", "energy", "measurement"),
     sensor("sensor.netz_leistung", "512", "W", "Netz Leistung", "power", "measurement"),
+    sensor("sensor.auto_soc", "30", "%", "Auto Ladestand", "battery", "measurement"),
+    {"entity_id": "binary_sensor.auto_angesteckt", "state": "on",
+     "attributes": {"friendly_name": "Auto angesteckt", "device_class": "plug"},
+     "last_updated": NOW, "last_reported": NOW},
     sensor("sensor.boese", "1", "kWh", "<img src=x onerror=alert(1)>", "energy", "total_increasing"),
 ]}
 ENERGY = {"energy_sources": [

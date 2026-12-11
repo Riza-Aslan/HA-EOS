@@ -67,8 +67,10 @@ def test_entity_candidates():
     assert suggestions["grid_import"] == ["sensor.netzbezug_gesamt"]
 
     soc = entities.candidates("soc_entity", states, registry, suggestions)
-    assert soc[0]["entity_id"] == "sensor.speicher_soc"  # working ones first
-    assert soc[0]["device"] == "Wechselrichter" and soc[0]["area"] == "Keller"
+    by_id = {e["entity_id"]: e for e in soc}
+    assert [e["check"]["level"] for e in soc[:2]] == ["ok", "ok"]  # working ones first
+    assert by_id["sensor.speicher_soc"]["device"] == "Wechselrichter"
+    assert by_id["sensor.speicher_soc"]["area"] == "Keller"
     assert soc[-1]["check"]["code"] == "unavailable"
     assert "sensor.netz_leistung" not in [e["entity_id"] for e in soc]
 

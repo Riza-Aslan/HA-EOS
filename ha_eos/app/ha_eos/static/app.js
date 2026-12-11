@@ -64,7 +64,7 @@ function renderNav() {
   const nav = document.getElementById("steps");
   nav.replaceChildren(...stepIds().map((id, index) => {
     const step = S.steps.find((s) => s.id === id);
-    const status = step ? step.status : (S.last_run && S.last_run.ok ? "done" : "open");
+    const status = step ? step.status : (S.finished ? "done" : "open");
     const hint = step && step.optional && status === "open" ? T.ui.optional
       : status === "skipped" ? T.ui.skipped : "";
     return el("button", { type: "button", "aria-current": id === current ? "step" : null,
@@ -214,7 +214,8 @@ function fieldView(field, texts, values, problem, rerender, idPrefix = "f") {
   }
 
   const input = el("input", {
-    id, type: field.type === "text" ? "text" : "number", step: "any", inputMode: field.type === "text" ? null : "decimal",
+    id, type: ["text", "time"].includes(field.type) ? field.type : "number",
+    step: field.type === "time" ? null : "any", inputMode: ["text", "time"].includes(field.type) ? null : "decimal",
     value: values[field.key] === null || values[field.key] === undefined ? "" : values[field.key],
     maxLength: field.max_len || null, "aria-invalid": problem ? "true" : null,
     oninput: (e) => { values[field.key] = e.target.value; },
@@ -374,6 +375,7 @@ function resultView(r) {
     ["grid_export_kwh", "kWh"], ["costs", currency], ["revenue", currency]];
   return [
     el("div", { class: "msg ok", role: "status" }, T.ui.run_ok),
+    el("p", {}, el("button", { type: "button", class: "primary", onclick: async () => { await loadState(); view("dash"); } }, T.ui.open_dash)),
     measurements,
     el("h3", {}, T.ui.totals),
     el("div", { class: "tiles" }, tiles.map(([key, unit]) => el("div", { class: "tile" },
@@ -437,6 +439,23 @@ function chart(rows) {
   return el("div", {}, svg, legend, el("p", { class: "help" }, fill(T.ui.chart_help, { max: num(maxEnergy / 1000, 2) })));
 }
 
+// ------------------------------------------------- start page: EOSdash or setup
+
+// Once the setup is finished, EOSdash is the start page. The setup stays one
+// click away, with all answers filled in, so it can be changed at any time.
+function view(which) {
+  const dash = document.getElementById("dash");
+  const toggle = document.getElementById("toggle");
+  const showDash = which === "dash" && S.finished;
+  if (showDash) dash.setAttribute("src", "expert/");  // reload: shows changed settings
+  dash.hidden = !showDash;
+  document.getElementById("setup").hidden = showDash;
+  document.getElementById("expert").hidden = showDash;
+  toggle.hidden = !S.finished;
+  toggle.textContent = showDash ? T.ui.edit_setup : T.ui.to_dash;
+  toggle.onclick = () => view(showDash ? "setup" : "dash");
+}
+
 // --------------------------------------------------------------------- boot
 
 (async function boot() {
@@ -448,5 +467,6 @@ function chart(rows) {
   expert.title = T.ui.expert_hint;
   await loadState();
   const firstOpen = S.steps.find((s) => s.status === "open" && !s.optional);
-  show(firstOpen ? firstOpen.id : (S.missing.length ? S.missing[0] : FINISH));
+  show(S.finished ? stepIds()[0] : firstOpen ? firstOpen.id : (S.missing.length ? S.missing[0] : FINISH));
+  view(S.finished ? "dash" : "setup");
 })();

@@ -86,8 +86,17 @@ class EosApi:
             "GET", "/v1/energy-management/optimization/solution", none_on_404=True
         )
 
-    async def run(self) -> Any:
-        """Start an optimization run and wait for it."""
+    async def run(self, body: dict[str, Any] | None = None) -> Any:
+        """Start an optimization run and wait for it.
+
+        The body carries values that only hold for this run, e.g. vehicle_available.
+        """
         return await self._request(
-            "POST", "/v1/energy-management/run", timeout=RUN_TIMEOUT, json_body={}
+            "POST", "/v1/energy-management/run", timeout=RUN_TIMEOUT, json_body=body or {}
         )
+
+    async def control_slots(self) -> int:
+        """Number of time slots one plan covers."""
+        hours = await self.get_config("optimization/horizon_hours")
+        seconds = await self.get_config("optimization/interval_sec")
+        return int(float(hours) * 3600 // float(seconds))

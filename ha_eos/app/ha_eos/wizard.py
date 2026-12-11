@@ -28,6 +28,7 @@ STEPS: list[dict[str, Any]] = [
     {"id": "plant", "fields": [
         {"key": "has_pv", "type": "bool", "default": True},
         {"key": "has_battery", "type": "bool", "default": True},
+        {"key": "has_ev", "type": "bool", "default": False},
     ]},
     {"id": "pv", "needs": "has_pv", "fields": [
         {"key": "planes", "type": "planes", "fields": PLANE_FIELDS},
@@ -46,6 +47,17 @@ STEPS: list[dict[str, Any]] = [
         {"key": "max_soc", "type": "number", "min": 5, "max": 100, "default": 100, "unit": "%",
          "integer": True},
         {"key": "soc_entity", "type": "entity", "required": True},
+    ]},
+    {"id": "ev", "needs": "has_ev", "fields": [
+        {"key": "capacity_kwh", "type": "number", "min": 1, "max": 300, "default": 50.0,
+         "unit": "kWh"},
+        {"key": "max_charge_w", "type": "number", "min": 1000, "max": 50000, "default": 11000,
+         "unit": "W", "integer": True},
+        {"key": "target_soc", "type": "number", "min": 10, "max": 100, "default": 80, "unit": "%",
+         "integer": True},
+        {"key": "ready_by", "type": "time", "default": "07:00"},
+        {"key": "ev_soc_entity", "type": "entity", "required": True},
+        {"key": "ev_plugged_entity", "type": "entity", "required": False},
     ]},
     {"id": "price", "fields": [
         {"key": "source", "type": "select", "options": ["energycharts", "fixed"],
@@ -112,6 +124,12 @@ def _field(spec: dict[str, Any], raw: Any, values: dict[str, Any]) -> tuple[Any,
         return (None, "required") if required else (None, None)
     if kind in ("number", "azimuth"):
         return _number(spec, raw)
+    if kind == "time":
+        parts = str(raw).split(":")
+        if (len(parts) < 2 or not all(p.isdigit() for p in parts[:2])
+                or int(parts[0]) > 23 or int(parts[1]) > 59):
+            return None, "time"
+        return f"{int(parts[0]):02d}:{int(parts[1]):02d}", None
     if kind == "text":
         return str(raw).strip()[: spec.get("max_len", 80)], None
     if kind == "select":

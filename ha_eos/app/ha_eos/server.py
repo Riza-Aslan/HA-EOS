@@ -104,6 +104,7 @@ def create_app(settings: Settings) -> FastAPI:
             "answers": data["answers"],
             "missing": wizard.missing_required(data),
             "last_run": data["last_run"],
+            "finished": data["finished"],
             "eos": eos_info,
             "ha": ha_info,
         }
@@ -215,15 +216,9 @@ def create_app(settings: Settings) -> FastAPI:
             return JSONResponse({"ok": False, "missing": missing}, 409)
         measurements: list[dict[str, Any]] = []
         try:
-            if ha.configured:
-                measurements = await bridge.push_measurements(ha, eos, data["answers"])
-            # Outside the add-on EOS starts with planning disabled; make sure it
-            # keeps replanning on its own after this first run.
-            await eos.put_config("ems/mode", "OPTIMIZATION")
-            await eos.run()
+            await bridge.hold_eos_timer(eos)
+            measurements = await bridge.plan_once(ha, eos, data["answers"])
             result = summary(await eos.plan(), await eos.solution())
-            if ha.configured:
-                await bridge.publish_plan(ha, eos)
         except (EosError, HaError) as err:
             data["last_run"] = {"ok": False, "at": datetime.now(timezone.utc).isoformat(),
                                 "error": str(err)}
@@ -231,6 +226,7 @@ def create_app(settings: Settings) -> FastAPI:
             return JSONResponse({"ok": False, "error": str(err),
                                  "measurements": measurements}, 502)
         data["last_run"] = {"ok": True, "at": datetime.now(timezone.utc).isoformat()}
+        data["finished"] = True  # from now on the bridge plans and EOSdash is the start page
         store.save(data)
         return {"ok": True, "measurements": measurements, **result}
 

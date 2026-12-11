@@ -76,7 +76,8 @@ def test_load_meter_switches_provider():
 
 def test_plant_step_waits_for_missing_details():
     answers = {"plant": {"has_pv": True, "has_battery": True}}
-    assert c.writes_for_step("plant", answers) == []
+    # nothing about PV or battery yet; only "no car" is already certain
+    assert c.writes_for_step("plant", answers) == [("devices/electric_vehicles", {})]
     assert c.writes_for_step("battery", {**answers, "battery": BATTERY}) == []  # planes unknown
     paths = [p for p, _ in c.writes_for_step("pv", {**answers, "pv": {"planes": PLANES}})]
     assert "devices/batteries" not in paths and "pvforecast/planes" in paths
@@ -85,4 +86,5 @@ def test_plant_step_waits_for_missing_details():
 
 def test_plant_without_anything_writes_everything():
     paths = [p for p, _ in c.writes_for_step("plant", {"plant": {"has_pv": False, "has_battery": False}})]
-    assert paths[-2:] == ["devices/inverters", "devices/batteries"] and "pvforecast/planes" in paths
+    assert paths[-3:] == ["devices/inverters", "devices/batteries", "devices/electric_vehicles"]
+    assert "pvforecast/planes" in paths

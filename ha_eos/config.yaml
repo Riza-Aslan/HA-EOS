@@ -1,6 +1,6 @@
 # https://developers.home-assistant.io/docs/add-ons/configuration
 name: "HA-EOS"
-version: "0.1.0"
+version: "0.2.0"
 slug: "ha_eos"
 description: "Akkudoktor-EOS mit Einrichtungsassistent: Sensoren aus Home Assistant auswählen, fertig."
 url: "https://github.com/Riza-Aslan/HA-EOS"

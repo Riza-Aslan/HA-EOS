@@ -3,14 +3,15 @@
 **Akkudoktor-EOS für Home Assistant, mit Einrichtungsassistent.**
 
 [EOS](https://github.com/Akkudoktor-EOS/EOS) plant, wann ein Batteriespeicher laden, entladen
-oder ruhen soll, passend zu PV-Prognose, Verbrauch und Strompreis. Die Einrichtung ist bisher
-etwas für Geduldige. HA-EOS ist ein Add-on, das EOS mitbringt und dich in sieben Schritten
-durchführt: Sensoren aus einer Liste wählen statt Entity-IDs abtippen, freiwillige Schritte
+oder ruhen und wann ein E-Auto laden soll, passend zu PV-Prognose, Verbrauch und Strompreis.
+Die Einrichtung ist bisher etwas für Geduldige. HA-EOS ist ein Add-on, das EOS mitbringt und
+dich Schritt für Schritt durchführt: Sensoren aus einer Liste wählen statt Entity-IDs abtippen, freiwillige Schritte
 überspringen, am Ende ein echter Probelauf.
 
-> **Stand: 0.1.0, früh.** Der Assistent ist gegen EOS 0.4.0rc6 und eine nachgebaute
+> **Stand: 0.2.0, früh.** Der Assistent ist gegen EOS 0.4.0rc6 und eine nachgebaute
 > Home-Assistant-Schnittstelle getestet, das Image baut und startet in der CI. Auf einem echten
-> Home Assistant ist diese Fassung noch nicht erprobt. Rückmeldungen als Issue sind willkommen.
+> Home Assistant lief bisher 0.1.0; der E-Auto-Schritt ist dort noch nicht erprobt.
+> Rückmeldungen als Issue sind willkommen.
 
 *English: Home Assistant add-on that bundles Akkudoktor-EOS with a setup wizard (entity pickers,
 skippable optional steps, a real optimisation run at the end). UI in German and English.*
@@ -32,9 +33,10 @@ Du brauchst Home Assistant OS oder Supervised (Add-ons gibt es nur dort), amd64 
 | Schritt | Pflicht? | Inhalt |
 |---|---|---|
 | Standort | ja | aus Home Assistant vorbelegt |
-| Deine Anlage | ja | PV? Speicher? Danach kommen nur passende Fragen |
+| Deine Anlage | ja | PV? Speicher? E-Auto? Danach kommen nur passende Fragen |
 | PV-Anlage | wenn vorhanden | Flächen mit Leistung, Neigung, Ausrichtung |
 | Batteriespeicher | wenn vorhanden | Eckdaten und Ladestand-Sensor |
+| E-Auto | wenn vorhanden | Eckdaten, Ziel-Ladestand, „Fertig bis“, Sensoren für Ladestand und „angesteckt“ |
 | Strompreis | ja | Börsenpreis mit Aufschlägen oder Festpreis, Einspeisevergütung |
 | Verbrauch | freiwillig | Jahresverbrauch, Verbrauchszähler |
 | Zähler | freiwillig | Netzbezug, Einspeisung, PV-Erzeugung |
@@ -43,7 +45,9 @@ Danach gibt es je Gerät einen Sensor wie `sensor.ha_eos_battery1_mode` mit dem 
 vorsieht. **Das Add-on schaltet nichts selbst**; die Ansteuerung deines Wechselrichters baust du
 als Automation auf diesen Sensor. Einzelheiten in der [Dokumentation](ha_eos/DOCS.md).
 
-Wer mehr will, erreicht über „Expertenansicht“ die vollständige EOS-Oberfläche (EOSdash).
+Nach der Einrichtung startet das Add-on mit EOSdash, der vollständigen Oberfläche von EOS.
+„Einrichtung bearbeiten“ führt jederzeit zurück in den Assistenten. Wärmepumpe und
+Haushaltsgeräte haben noch keinen eigenen Schritt und werden in EOSdash eingestellt.
 
 ## Aufbau
 

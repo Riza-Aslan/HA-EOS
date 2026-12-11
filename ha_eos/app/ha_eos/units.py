@@ -13,6 +13,8 @@ ENERGY_FACTORS = {"wh": 0.001, "kwh": 1.0, "mwh": 1000.0}
 POWER_UNITS = {"w", "kw", "mw", "va", "kva"}
 UNAVAILABLE = {"unavailable", "unknown", "none", ""}
 STALE_HOURS = 24
+PLUG_ON = {"on", "true", "1", "connected", "plugged", "plugged_in", "charging"}
+PLUG_OFF = {"off", "false", "0", "disconnected", "unplugged", "not_connected"}
 
 
 def to_float(state: Any) -> float | None:
@@ -50,6 +52,12 @@ def energy_kwh(entity: dict[str, Any]) -> float | None:
     return round(value * factor, 6)
 
 
+def plugged(entity: dict[str, Any]) -> bool | None:
+    """Is the car plugged in? None when the state does not say."""
+    state = str(entity.get("state")).strip().lower()
+    return True if state in PLUG_ON else False if state in PLUG_OFF else None
+
+
 def convert(kind: str, entity: dict[str, Any]) -> float | None:
     return soc_factor(entity) if kind == "soc" else energy_kwh(entity)
 
@@ -82,6 +90,11 @@ def check(kind: str, entity: dict[str, Any] | None) -> dict[str, Any]:
 
     if raw.strip().lower() in UNAVAILABLE:
         return {"level": "error", "code": "unavailable", "params": params}
+    if kind == "plug":
+        answer = plugged(entity)
+        if answer is None:
+            return {"level": "error", "code": "plug_state", "params": params}
+        return {"level": "ok", "code": "plug_on" if answer else "plug_off", "params": params}
     if to_float(raw) is None:
         return {"level": "error", "code": "not_numeric", "params": params}
 
