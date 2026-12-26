@@ -33,6 +33,18 @@ async def poll(hass: HomeAssistant, entry) -> None:
     await hass.async_block_till_done()
 
 
+async def settled(addon) -> None:
+    """Wait until the add-on's planning loop is idle and stays idle."""
+    quiet = 0
+    for _ in range(400):
+        busy = addon.runtime.wake.is_set() or addon.runtime.run_lock.locked()
+        quiet = 0 if busy else quiet + 1
+        if quiet >= 10:
+            return
+        await asyncio.sleep(0.03)
+    raise AssertionError("the planning loop did not come to rest")
+
+
 async def test_found_through_the_add_on(hass: HomeAssistant, addon):
     await hass.async_add_executor_job(addon.set_up)
     host, port = addon.url.removeprefix("http://").split(":")
@@ -105,10 +117,7 @@ async def test_car_and_replan_from_home_assistant(hass: HomeAssistant, addon):
     car = fake_eos.STATE["config"]["devices"]["electric_vehicles"]["ev1"]
     assert car["min_soc_percentage"] == 100 and "T06:30:00" in car["min_soc_deadline_datetime"]
 
-    for _ in range(100):  # changing the car's goals already asked for a new plan
-        if not addon.runtime.wake.is_set() and not addon.runtime.run_lock.locked():
-            break
-        await asyncio.sleep(0.05)
+    await settled(addon)  # changing the car's goals already asked for new plans
     runs = len(fake_eos.STATE["runs"])
     await hass.services.async_call("button", "press", {"entity_id": "button.ha_eos_replan"},
                                    blocking=True)
@@ -116,6 +125,7 @@ async def test_car_and_replan_from_home_assistant(hass: HomeAssistant, addon):
         if len(fake_eos.STATE["runs"]) > runs:
             break
         await asyncio.sleep(0.05)
+    await settled(addon)
     assert len(fake_eos.STATE["runs"]) == runs + 1
     assert entry.state.name == "LOADED"
 

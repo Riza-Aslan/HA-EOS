@@ -34,7 +34,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: home-assistant/actions/hassfest@master
+      # The integration lives inside the add-on folder (it is built into the image),
+      # so hassfest is pointed there instead of the repository root.
+      - name: hassfest
+        run: docker run --rm -v "$PWD/ha_eos:/github/workspace" ghcr.io/home-assistant/hassfest
 
   image:
     runs-on: ubuntu-latest
