@@ -119,3 +119,15 @@ svg.chart .tick { font-size: 11px; fill: currentColor; opacity: .7; }
 .legend i { display: inline-block; width: .9rem; height: .2rem; vertical-align: middle; margin-right: .3rem; }
 [hidden] { display: none !important; }
 #dash { display: block; width: 100%; height: calc(100vh - 5.5rem); border: 0; background: #fff; }
+.status { border-top: 1px solid var(--line); margin-top: 1.5rem; }
+.status td:first-child { white-space: nowrap; color: var(--muted); }
+ol.todo { list-style: none; padding: 0; margin: 1.25rem 0; counter-reset: todo; }
+ol.todo li { counter-increment: todo; position: relative; padding: .1rem 0 1.1rem 2.4rem; }
+ol.todo li::before { content: counter(todo); position: absolute; left: 0; top: 0; width: 1.6rem;
+  height: 1.6rem; border-radius: 50%; display: grid; place-items: center; font-size: .85rem;
+  border: 2px solid var(--line); color: var(--muted); }
+ol.todo li.done::before { content: "✓"; background: var(--ok); border-color: var(--ok); color: var(--card); }
+ol.todo li.now::before { border-color: var(--accent); color: var(--accent); }
+ol.todo li.later { color: var(--muted); }
+ol.todo li.done strong { font-weight: 400; }
+.msg code { word-break: break-all; }

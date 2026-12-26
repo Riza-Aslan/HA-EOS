@@ -48,13 +48,17 @@ class HaApi:
             raise HaError(f"Home Assistant answered HTTP {response.status_code}")
         return response.json()
 
-    async def _post(self, path: str, body: dict[str, Any]) -> None:
+    async def _send(self, method: str, path: str, body: dict[str, Any] | None = None) -> int:
         try:
-            response = await self._client.post(path, json=body)
+            response = await self._client.request(method, path, json=body)
         except httpx.HTTPError as err:
             raise HaError(f"Home Assistant not reachable: {err or type(err).__name__}") from err
-        if response.status_code >= 400:
+        if response.status_code >= 400 and not (method == "DELETE" and response.status_code == 404):
             raise HaError(f"Home Assistant answered HTTP {response.status_code}")
+        return response.status_code
+
+    async def _post(self, path: str, body: dict[str, Any]) -> None:
+        await self._send("POST", path, body)
 
     async def _ws(self, commands: list[dict[str, Any]]) -> list[Any]:
         """Run websocket commands on one connection. Failed commands yield None."""
@@ -89,6 +93,10 @@ class HaApi:
             self._cache[key] = (time.monotonic(), value)
             return value
 
+    def forget(self) -> None:
+        """Drop cached answers, so the next read is fresh."""
+        self._cache.clear()
+
     async def core_config(self) -> dict[str, Any]:
         """Location, time zone, currency of the Home Assistant instance."""
         return await self._cached("config", lambda: self._get("/config"))
@@ -104,6 +112,14 @@ class HaApi:
 
     async def set_state(self, entity_id: str, state: str, attributes: dict[str, Any]) -> None:
         await self._post(f"/states/{entity_id}", {"state": state, "attributes": attributes})
+
+    async def remove_state(self, entity_id: str) -> None:
+        """Remove a state that was written with set_state. Missing is fine."""
+        await self._send("DELETE", f"/states/{entity_id}")
+        self._cache.pop("states", None)
+
+    async def call_service(self, domain: str, service: str, data: dict[str, Any] | None = None) -> None:
+        await self._post(f"/services/{domain}/{service}", data or {})
 
     async def registry(self) -> dict[str, Any]:
         """Entity, device and area names plus the energy dashboard settings."""

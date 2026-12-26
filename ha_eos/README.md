@@ -1,5 +1,11 @@
 # HA-EOS
 
-Akkudoktor-EOS für Home Assistant, mit einem Einrichtungsassistenten statt Konfigurationsdatei.
-Sensoren wählst du aus einer Liste, freiwillige Schritte überspringst du, am Ende rechnet EOS
-einen echten Plan. Anleitung im Reiter „Dokumentation“.
+[Akkudoktor-EOS](https://github.com/Akkudoktor-EOS/EOS) für Home Assistant: einrichten per
+Assistent, der Plan als Entitäten, auf Wunsch mit Steuerung des Speichers über evcc oder Home
+Assistant.
+
+EOS stammt von Dr. Andreas Schmitz (Akkudoktor) und dem EOS-Team und steckt unverändert im
+Add-on. HA-EOS ist ein unabhängiges Community-Projekt.
+
+Anleitung im Reiter **Dokumentation**, alles Weitere auf
+[GitHub](https://github.com/Riza-Aslan/HA-EOS).

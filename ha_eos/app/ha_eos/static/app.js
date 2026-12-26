@@ -8,6 +8,9 @@ let S = null;        // server state
 let current = null;  // id of the step on screen
 const drafts = {};   // unsaved form values per step
 const FINISH = "finish";
+const LINK = "integration";  // the page for the Home Assistant integration
+let linkTimer = null;
+const detected = new Set();  // fields that were already looked up once
 
 function el(tag, attrs, ...children) {
   const node = document.createElement(tag);
@@ -57,15 +60,20 @@ async function loadState() {
   notice.textContent = S.ha.ok ? "" : T.ui.ha_down;
 }
 
-function stepIds() { return [...S.steps.map((s) => s.id), FINISH]; }
-function stepTexts(id) { return T.steps[id] || { title: T.ui.finish, fields: {} }; }
+function stepIds() { return [...S.steps.map((s) => s.id), FINISH, LINK]; }
+function stepTexts(id) {
+  return T.steps[id] || { title: id === LINK ? T.link.nav : T.ui.finish, fields: {} };
+}
 
 function renderNav() {
   const nav = document.getElementById("steps");
   nav.replaceChildren(...stepIds().map((id, index) => {
     const step = S.steps.find((s) => s.id === id);
-    const status = step ? step.status : (S.finished ? "done" : "open");
-    const hint = step && step.optional && status === "open" ? T.ui.optional
+    const status = step ? step.status
+      : id === LINK ? (S.integration.step === "connected" ? "done" : "open")
+      : (S.finished ? "done" : "open");
+    const optional = step ? step.optional : id === LINK;
+    const hint = optional && status === "open" ? T.ui.optional
       : status === "skipped" ? T.ui.skipped : "";
     return el("button", { type: "button", "aria-current": id === current ? "step" : null,
       onclick: () => show(id) },
@@ -80,7 +88,8 @@ function show(id) {
   const active = document.querySelector('#steps [aria-current="step"]');
   if (active) active.scrollIntoView({ block: "nearest", inline: "center" });
   const main = document.getElementById("main");
-  main.replaceChildren(current === FINISH ? finishView() : stepView(current));
+  clearInterval(linkTimer);
+  main.replaceChildren(current === FINISH ? finishView() : current === LINK ? linkView() : stepView(current));
   main.querySelector("h2").focus({ preventScroll: true });
   window.scrollTo({ top: 0 });
 }
@@ -148,6 +157,7 @@ function stepView(id, errors = {}, eosError = "") {
       T.ui.use_ha_location)),
     step.fields.filter((field) => shown(field, values)).map((field) =>
       fieldView(field, texts.fields[field.key] || {}, values, errors[field.key], rerender)),
+    id === "control" && S.answers.control && controlStatus(),
     el("div", { class: "actions" },
       index > 0 && el("button", { type: "button", class: "secondary",
         onclick: () => show(stepIds()[index - 1]) }, T.ui.back),
@@ -213,15 +223,29 @@ function fieldView(field, texts, values, problem, rerender, idPrefix = "f") {
     return entityField(field, texts, values, problem, rerender);
   }
 
+  const plain = ["text", "time", "url"].includes(field.type);
   const input = el("input", {
-    id, type: ["text", "time"].includes(field.type) ? field.type : "number",
-    step: field.type === "time" ? null : "any", inputMode: ["text", "time"].includes(field.type) ? null : "decimal",
+    id, type: field.type === "time" ? "time" : plain ? "text" : "number",
+    step: plain ? null : "any", inputMode: field.type === "url" ? "url" : plain ? null : "decimal",
+    placeholder: texts.placeholder || null, spellcheck: field.type === "url" ? false : null,
     value: values[field.key] === null || values[field.key] === undefined ? "" : values[field.key],
     maxLength: field.max_len || null, "aria-invalid": problem ? "true" : null,
     oninput: (e) => { values[field.key] = e.target.value; },
   });
+  // Fields that can be looked up: once by themselves while empty, later on request.
+  const found = el("p", { class: "help", "aria-live": "polite" });
+  const detect = field.detect && (async () => {
+    found.textContent = T.ui.detecting;
+    const result = await api(field.detect);
+    const value = result.ok && result.body.value;
+    if (value) { values[field.key] = value; input.value = value; }
+    found.textContent = value ? (texts.detected || "") : (texts.not_detected || "");
+  });
+  if (detect && !values[field.key] && !detected.has(field.key)) { detected.add(field.key); detect(); }
   return wrap(el("label", { htmlFor: id }, texts.label), explain(texts),
-    el("div", { class: "input-row" }, input, field.unit && el("span", { class: "unit" }, unitOf(field))),
+    el("div", { class: "input-row" }, input, field.unit && el("span", { class: "unit" }, unitOf(field)),
+      detect && el("button", { type: "button", class: "secondary", onclick: detect }, T.ui.detect)),
+    detect && found,
     field.type === "azimuth" && el("div", { class: "compass" },
       [["east", 90], ["south", 180], ["west", 270], ["north", 0]].map(([name, degrees]) =>
         el("button", { type: "button", onclick: () => { values[field.key] = degrees; input.value = degrees; } },
@@ -284,9 +308,10 @@ function entityField(field, texts, values, problem, rerender) {
       rerender();
     })),
     (many || !chosen.length) && el("button", { type: "button", class: "secondary",
-      onclick: () => openPicker(field.key, texts.label, pick) }, many ? `+ ${T.ui.add_entity}` : T.ui.choose),
+      onclick: () => openPicker(field.key, texts.label, pick) },
+      many ? `+ ${T.ui.add_entity}` : (texts.choose || T.ui.choose)),
     !many && chosen.length > 0 && el("button", { type: "button", class: "linklike",
-      onclick: () => openPicker(field.key, texts.label, pick) }, T.ui.choose),
+      onclick: () => openPicker(field.key, texts.label, pick) }, T.ui.choose_other),
     errorText(field, problem));
 }
 
@@ -389,6 +414,8 @@ function resultView(r) {
     r.rows.length > 1 && [el("h3", {}, T.ui.chart), chart(r.rows)],
     el("h3", {}, T.ui.next_steps),
     el("p", {}, T.ui.next_steps_text),
+    S.integration.step !== "connected" && el("p", {}, el("button", { type: "button",
+      class: "secondary", onclick: () => show(LINK) }, T.link.open)),
   ];
 }
 
@@ -437,6 +464,104 @@ function chart(rows) {
     [["pv", T.ui.legend_pv], ["load", T.ui.legend_load], ["soc", T.ui.legend_soc]].map(([key, label]) =>
       el("span", {}, el("i", { style: `background:${colors[key]}` }), label)));
   return el("div", {}, svg, legend, el("p", { class: "help" }, fill(T.ui.chart_help, { max: num(maxEnergy / 1000, 2) })));
+}
+
+// ------------------------------------------------------------------ control
+
+function when(stamp) {
+  return stamp ? new Date(stamp).toLocaleString(lang, { weekday: "short", hour: "2-digit", minute: "2-digit" }) : "";
+}
+
+// What the control is doing right now, and what it did or would have done.
+function controlStatus() {
+  const box = el("div", { class: "status" }, T.ui.loading);
+  api("api/control").then((result) => {
+    if (!result.ok) { box.replaceChildren(); return; }
+    const c = result.body;
+    const why = c.reason ? T.control.reasons[c.reason] : fill(T.control.from_mode, { mode: modeName(c.mode) });
+    const unlinked = c.route === "ha" && S.integration.step !== "connected";
+    const what = c.stage === "off" ? T.control.stage_off
+      : c.stage === "dry_run" ? T.control.stage_dry_run
+      : unlinked ? T.control.ha_needs_integration
+      : c.route === "ha" ? T.control.active_ha
+      : c.applied === false ? `${T.control.active_failed} ${c.error || ""}`
+      : T.control.active_evcc;
+    box.replaceChildren(...el("div", {},
+      el("h3", {}, T.control.now),
+      el("p", {}, el("strong", {}, T.actions[c.action] || c.action), ` · ${why}`),
+      el("div", { class: "msg " + (c.applied === false || (unlinked && c.stage === "active") ? "error"
+        : c.stage === "active" ? "ok" : "warn") }, what,
+        unlinked && c.stage === "active" && el("p", {}, el("button", { type: "button", class: "secondary",
+          onclick: () => show(LINK) }, T.link.open))),
+      c.log.length > 0 && [el("h3", {}, c.stage === "active" ? T.control.log_active : T.control.log_dry),
+        el("table", {}, c.log.map((entry) => el("tr", {},
+          el("td", {}, when(entry.at)),
+          el("td", {}, el("strong", {}, T.actions[entry.action] || entry.action)),
+          el("td", {}, entry.reason ? T.control.reasons[entry.reason] : modeName(entry.mode)),
+          el("td", {}, T.options.stage[entry.stage].label))))]).childNodes);
+  });
+  return box;
+}
+
+// -------------------------------------------- Home Assistant integration page
+
+function linkView(message) {
+  const main = document.getElementById("main");
+  const redraw = (text) => { if (current === LINK) main.replaceChildren(linkView(text)); };
+  const call = (path, body) => async (event) => {
+    event.target.disabled = true;
+    const result = await post(path, body);
+    await loadState();
+    renderNav();
+    redraw(result.ok ? "" : (T.link.errors[(result.body || {}).code] || (result.body || {}).detail || result.status));
+  };
+  clearInterval(linkTimer);
+  // Home Assistant restarts and the user confirms there, so keep looking.
+  linkTimer = setInterval(async () => {
+    const before = S;
+    // While Home Assistant restarts there is no answer, or one that is not ours.
+    try { await loadState(); } catch (_) { S = before; return; }
+    if (S.integration.step !== before.integration.step) { renderNav(); redraw(""); }
+  }, 5000);
+
+  const i = S.integration;
+  const order = ["install", "restart", "confirm", "connected"];
+  const at = order.indexOf(i.step);
+  const item = (index, title, ...content) => el("li", { class: at > index ? "done" : at === index ? "now" : "later" },
+    el("strong", {}, title), at === index && content);
+  const restart = el("button", { type: "button", class: "primary", onclick: call("api/integration/restart") }, T.link.restart);
+
+  return el("div", {},
+    el("h2", { tabIndex: -1 }, T.link.title),
+    el("p", { class: "intro" }, T.link.intro),
+    message && el("div", { class: "msg error", role: "alert" }, message),
+    !i.possible && el("div", { class: "msg warn" }, i.addon ? T.link.not_mapped : T.link.standalone,
+      i.token && [el("br"), el("code", {}, i.token)]),
+    i.step === "connected" && el("div", { class: "msg ok", role: "status" },
+      fill(T.link.connected, { version: i.running || i.installed || "" })),
+    i.connected && i.step === "restart" && el("div", { class: "msg warn" }, T.link.update, el("p", {}, restart)),
+    i.possible && !(i.connected && i.step === "restart") && el("ol", { class: "todo" },
+      item(0, T.link.step_install,
+        el("p", { class: "help" }, i.foreign ? T.link.foreign : T.link.install_help),
+        el("button", { type: "button", class: "primary",
+          onclick: call("api/integration/install", { force: i.foreign }) },
+          i.foreign ? T.link.replace : T.link.install)),
+      item(1, T.link.step_restart,
+        el("p", { class: "help" }, T.link.restart_help),
+        restart, " ",
+        el("button", { type: "button", class: "linklike", onclick: call("api/integration/restarted") }, T.link.restarted)),
+      item(2, T.link.step_confirm,
+        el("p", { class: "help" }, T.link.confirm_help),
+        i.addon && el("a", { class: "button", href: "/config/integrations/dashboard", target: "_top" }, T.link.open_ha)),
+      item(3, T.link.step_done)),
+    el("h3", {}, T.link.what),
+    el("ul", {}, T.link.features.map((text) => el("li", {}, text))),
+    i.installed && !i.foreign && el("p", { class: "help" }, T.link.remove_help, " ",
+      el("button", { type: "button", class: "linklike", onclick: (event) => {
+        if (window.confirm(T.link.remove_confirm)) call("api/integration/remove")(event);
+      } }, T.link.remove)),
+    el("div", { class: "actions" },
+      el("button", { type: "button", class: "secondary", onclick: () => show(FINISH) }, T.ui.back)));
 }
 
 // ------------------------------------------------- start page: EOSdash or setup

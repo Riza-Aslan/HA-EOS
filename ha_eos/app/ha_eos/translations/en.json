@@ -58,11 +58,14 @@
     "legend_load": "Consumption",
     "legend_soc": "State of charge",
     "next_steps": "What happens next",
-    "next_steps_text": "From now on HA-EOS has EOS replan every few minutes, always with the current values from Home Assistant. Next time the add-on opens straight into EOSdash; \"Edit setup\" brings you back here at any time. For each device Home Assistant gets a sensor like sensor.ha_eos_battery1_mode with the wanted mode. EOS does not switch anything itself.",
+    "next_steps_text": "From now on HA-EOS has EOS replan every few minutes, always with the current values from Home Assistant. Next time the add-on opens straight into EOSdash; \"Edit setup\" brings you back here at any time. For each device Home Assistant shows what EOS wants in a sensor like sensor.ha_eos_battery1_mode. The integration turns that into proper entities with buttons and key figures, and in the \"Control\" step you decide whether HA-EOS may switch your battery.",
     "chart_help": "PV and consumption per hour, top edge = {max} kWh. State of charge from 0 to 100 %.",
     "edit_setup": "Edit setup",
     "to_dash": "Back to EOSdash",
-    "open_dash": "Open EOSdash"
+    "open_dash": "Open EOSdash",
+    "detect": "Search",
+    "detecting": "Searching …",
+    "choose_other": "Choose another"
   },
   "errors": {
     "required": "Please fill this in.",
@@ -71,7 +74,13 @@
     "choice": "Please pick one of the options.",
     "entity": "This is not a valid entity.",
     "soc_order": "The upper limit must be above the lower limit.",
-    "time": "Please enter a time like 07:00."
+    "time": "Please enter a time like 07:00.",
+    "url": "Please enter an address like http://192.168.1.10:7070.",
+    "evcc_unreachable": "No evcc answers at this address. Are address and port (usually 7070) right?",
+    "evcc_http": "evcc gave an unexpected answer. Is this really the address of evcc?",
+    "evcc_auth": "evcc asks for a login here. HA-EOS cannot log in to evcc.",
+    "evcc_no_battery": "evcc is reachable but knows no home battery. Set up the battery in evcc first.",
+    "evcc_not_controllable": "evcc knows your battery but cannot control it. That depends on the inverter; evcc calls it \"active battery control\"."
   },
   "checks": {
     "missing": "This entity does not exist in Home Assistant (any more).",
@@ -88,18 +97,20 @@
     "stale": "Reading {kwh} kWh, but reported unchanged for {hours} hours.",
     "plug_on": "Fits: the car is plugged in right now.",
     "plug_off": "Fits: the car is not plugged in right now.",
-    "plug_state": "The state \"{state}\" does not say whether the car is plugged in. An on/off value is needed."
+    "plug_state": "The state \"{state}\" does not say whether the car is plugged in. An on/off value is needed.",
+    "action_ok": "Fits. It is triggered as soon as the action is due."
   },
   "modes": {
-    "idle": "Idle",
+    "idle": "Idle (neither charging nor discharging)",
     "self_consumption": "Self-consumption",
-    "non_export": "Self-consumption without feeding in from the battery",
+    "non_export": "Charge from PV, no discharging",
     "forced_charge": "Charge from the grid",
     "forced_discharge": "Discharge to the grid",
     "peak_shaving": "Peak shaving",
     "grid_support_import": "Charging",
     "off": "Off",
-    "run": "Running"
+    "run": "Running",
+    "grid_support_export": "Discharge to the grid"
   },
   "options": {
     "source": {
@@ -110,6 +121,30 @@
       "energycharts": {
         "label": "Dynamic tariff",
         "help": "Your price follows the power exchange hour by hour, e.g. Tibber, Octopus or aWATTar. EOS fetches the exchange prices from Energy-Charts."
+      }
+    },
+    "route": {
+      "evcc": {
+        "label": "Through evcc",
+        "help": "For everyone who already uses evcc: evcc controls the battery, HA-EOS only tells it what is due. If HA-EOS stops, evcc takes over again by itself after a minute."
+      },
+      "ha": {
+        "label": "Through Home Assistant",
+        "help": "You pick a script, a scene or a switch for each action and the HA-EOS integration triggers it. The integration has to be set up for this."
+      }
+    },
+    "stage": {
+      "off": {
+        "label": "Show only",
+        "help": "HA-EOS shows what it would do, nothing more."
+      },
+      "dry_run": {
+        "label": "Dry run",
+        "help": "Nothing is switched. HA-EOS records what it would have done and when. Watch it for a few days to see whether you like the plan."
+      },
+      "active": {
+        "label": "Active",
+        "help": "HA-EOS switches your battery according to the plan."
       }
     }
   },
@@ -320,6 +355,106 @@
           "more": "While the car is not plugged in, HA-EOS leaves it out of the plan. Without this sensor EOS plans as if the car were always there."
         }
       }
+    },
+    "control": {
+      "title": "Control",
+      "intro": "EOS only plans. Here you decide whether and how the plan turns into action. HA-EOS knows four actions for the battery: normal operation, hold discharge, charge from the grid and discharge to the grid.",
+      "fields": {
+        "route": {
+          "label": "How is your battery controlled?"
+        },
+        "evcc_url": {
+          "label": "Address of evcc",
+          "help": "The address you open evcc with in the browser, including the port.",
+          "placeholder": "http://192.168.1.10:7070",
+          "more": "HA-EOS looks for evcc by itself when this step opens. When saving, HA-EOS only reads from evcc whether it can control your battery. Nothing is sent before the stage \"Active\".",
+          "detected": "Found evcc.",
+          "not_detected": "Could not find evcc by itself. Please enter the address."
+        },
+        "action_normal": {
+          "label": "Normal operation",
+          "choose": "Choose action",
+          "help": "Triggered when the battery should work normally again: charge from surplus, discharge for consumption.",
+          "more": "Scripts, scenes, buttons and switches fit. Scripts and scenes are started, buttons pressed, switches turned on. If the add-on stops, the integration triggers normal operation by itself after ten minutes."
+        },
+        "action_hold": {
+          "label": "Hold discharge",
+          "choose": "Choose action",
+          "help": "Triggered when the battery should not discharge. Charging from PV surplus stays allowed."
+        },
+        "action_charge": {
+          "label": "Charge from the grid (optional)",
+          "choose": "Choose action",
+          "help": "Triggered when charging from the grid pays off, for example with very cheap electricity. Without this action HA-EOS only holds the discharge during that time."
+        },
+        "stage": {
+          "label": "How far may HA-EOS go?"
+        }
+      }
+    }
+  },
+  "actions": {
+    "normal": "Normal operation",
+    "hold": "Hold discharge",
+    "charge": "Charge from the grid",
+    "discharge": "Discharge to the grid"
+  },
+  "control": {
+    "now": "Current state",
+    "from_mode": "EOS plans: {mode}",
+    "reasons": {
+      "no_plan": "There is no plan yet.",
+      "stale": "The last plan is too old, so normal operation."
+    },
+    "stage_off": "Display only. Nothing is switched.",
+    "stage_dry_run": "Dry run. Nothing is switched.",
+    "active_evcc": "Active. evcc accepted the request.",
+    "active_ha": "Active. The integration triggers the actions in Home Assistant.",
+    "active_failed": "Active, but evcc did not accept the request:",
+    "log_dry": "What HA-EOS would have done",
+    "log_active": "What HA-EOS did",
+    "ha_needs_integration": "Active, but the integration is not connected. Without it nobody triggers the actions."
+  },
+  "link": {
+    "nav": "Integration",
+    "open": "Set up the integration",
+    "title": "Integration for Home Assistant",
+    "intro": "The integration gives Home Assistant a device \"HA-EOS\" with proper entities. It ships inside the add-on, is updated with it and finds it by itself. You need neither HACS nor a token.",
+    "what": "What it brings",
+    "features": [
+      "One sensor per device with what EOS wants right now, in plain words and with the next change",
+      "A sensor with the action for the battery (normal operation, hold discharge, grid charge), ready for your own automations",
+      "Key figures of the plan: PV yield, consumption, grid import, feed-in, costs and revenue",
+      "A button \"Plan now\" and a selector for the control (show only, dry run, active)",
+      "Target charge level and \"ready by\" for the car, adjustable from the dashboard or by automation",
+      "A problem indicator when EOS stops planning"
+    ],
+    "step_install": "Install the integration",
+    "install_help": "Copies the integration into the folder custom_components/ha_eos of your Home Assistant configuration. Nothing else is changed there.",
+    "install": "Install the integration",
+    "foreign": "There already is an HA-EOS integration in custom_components that does not come from this add-on. You can replace it with the version from the add-on.",
+    "replace": "Replace with the version from the add-on",
+    "step_restart": "Restart Home Assistant",
+    "restart_help": "Home Assistant loads new integrations at start only. The restart takes a minute or two; this page is unavailable for that time, too.",
+    "restart": "Restart Home Assistant now",
+    "restarted": "I already restarted",
+    "step_confirm": "Confirm in Home Assistant",
+    "confirm_help": "Home Assistant now reports \"New device found\". Under Settings → Devices & services, HA-EOS is listed under \"Discovered\"; click \"Add\" there. This page notices by itself when it worked.",
+    "open_ha": "Open Devices & services",
+    "step_done": "Connected",
+    "connected": "Connected. Home Assistant uses the integration {version}.",
+    "update": "The integration was updated with the add-on. Home Assistant needs one restart to run the new version.",
+    "standalone": "This works by itself only as an add-on in Home Assistant. By hand: copy the folder ha_eos/custom_components/ha_eos from the repository into your Home Assistant configuration, restart Home Assistant, add the integration \"HA-EOS\" and enter the address of this service and this token:",
+    "not_mapped": "The add-on does not see the Home Assistant configuration folder. Please restart the add-on once; if that does not help, report it as an issue.",
+    "remove_help": "No longer needed? First remove the entry \"HA-EOS\" under Devices & services, then the files here.",
+    "remove": "Remove the integration",
+    "remove_confirm": "Remove the integration files from Home Assistant?",
+    "errors": {
+      "foreign": "There is an integration that does not come from this add-on. It was not touched.",
+      "no_bundle": "The integration is missing in the add-on. Please reinstall the add-on.",
+      "no_config_dir": "The Home Assistant configuration folder is not mapped.",
+      "copy_failed": "The files could not be copied.",
+      "supervisor": "The Supervisor refused the announcement."
     }
   }
 }

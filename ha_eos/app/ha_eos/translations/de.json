@@ -58,11 +58,14 @@
     "legend_load": "Verbrauch",
     "legend_soc": "Ladestand",
     "next_steps": "So geht es weiter",
-    "next_steps_text": "HA-EOS lässt EOS ab jetzt alle paar Minuten neu planen, immer mit den aktuellen Werten aus Home Assistant. Beim nächsten Öffnen startet das Add-on direkt mit EOSdash; über „Einrichtung bearbeiten“ kommst du jederzeit hierher zurück. Je Gerät gibt es in Home Assistant einen Sensor wie sensor.ha_eos_battery1_mode mit dem gewünschten Modus. EOS schaltet nichts selbst.",
+    "next_steps_text": "HA-EOS lässt EOS ab jetzt alle paar Minuten neu planen, immer mit den aktuellen Werten aus Home Assistant. Beim nächsten Öffnen startet das Add-on direkt mit EOSdash; über „Einrichtung bearbeiten“ kommst du jederzeit hierher zurück. Was EOS gerade will, zeigt Home Assistant je Gerät in einem Sensor wie sensor.ha_eos_battery1_mode. Mit der Integration werden daraus richtige Entitäten mit Knöpfen und Kennzahlen, und im Schritt „Steuerung“ legst du fest, ob HA-EOS deinen Speicher auch schalten darf.",
     "chart_help": "PV und Verbrauch je Stunde, oberer Rand = {max} kWh. Ladestand von 0 bis 100 %.",
     "edit_setup": "Einrichtung bearbeiten",
     "to_dash": "Zurück zu EOSdash",
-    "open_dash": "EOSdash öffnen"
+    "open_dash": "EOSdash öffnen",
+    "detect": "Suchen",
+    "detecting": "Suche …",
+    "choose_other": "Anderes auswählen"
   },
   "errors": {
     "required": "Bitte ausfüllen.",
@@ -71,7 +74,13 @@
     "choice": "Bitte eine der Möglichkeiten wählen.",
     "entity": "Das ist keine gültige Entität.",
     "soc_order": "Die obere Grenze muss über der unteren liegen.",
-    "time": "Bitte eine Uhrzeit wie 07:00 eintragen."
+    "time": "Bitte eine Uhrzeit wie 07:00 eintragen.",
+    "url": "Bitte eine Adresse wie http://192.168.1.10:7070 eintragen.",
+    "evcc_unreachable": "Unter dieser Adresse antwortet kein evcc. Stimmen Adresse und Port (meist 7070)?",
+    "evcc_http": "evcc hat unerwartet geantwortet. Ist das wirklich die Adresse von evcc?",
+    "evcc_auth": "evcc verlangt hier eine Anmeldung. HA-EOS kann sich bei evcc nicht anmelden.",
+    "evcc_no_battery": "evcc ist erreichbar, kennt aber keinen Hausspeicher. Richte den Speicher zuerst in evcc ein.",
+    "evcc_not_controllable": "evcc kennt deinen Speicher, kann ihn aber nicht steuern. Das hängt vom Wechselrichter ab; evcc nennt das „aktive Batteriesteuerung“."
   },
   "checks": {
     "missing": "Diese Entität gibt es in Home Assistant nicht (mehr).",
@@ -88,18 +97,20 @@
     "stale": "Zählerstand {kwh} kWh, aber seit {hours} Stunden unverändert gemeldet.",
     "plug_on": "Passt: Das Auto ist gerade angesteckt.",
     "plug_off": "Passt: Das Auto ist gerade nicht angesteckt.",
-    "plug_state": "Der Zustand „{state}“ sagt nicht, ob das Auto angesteckt ist. Gebraucht wird an/aus."
+    "plug_state": "Der Zustand „{state}“ sagt nicht, ob das Auto angesteckt ist. Gebraucht wird an/aus.",
+    "action_ok": "Passt. Wird ausgelöst, sobald die Aktion fällig ist."
   },
   "modes": {
-    "idle": "Ruhen",
+    "idle": "Ruhen (weder laden noch entladen)",
     "self_consumption": "Eigenverbrauch",
-    "non_export": "Eigenverbrauch ohne Einspeisung aus dem Speicher",
+    "non_export": "Aus PV laden, nicht entladen",
     "forced_charge": "Laden aus dem Netz",
     "forced_discharge": "Entladen ins Netz",
     "peak_shaving": "Lastspitzen kappen",
     "grid_support_import": "Laden",
     "off": "Aus",
-    "run": "Läuft"
+    "run": "Läuft",
+    "grid_support_export": "Entladen ins Netz"
   },
   "options": {
     "source": {
@@ -110,6 +121,30 @@
       "energycharts": {
         "label": "Dynamischer Tarif",
         "help": "Dein Preis folgt stündlich der Strombörse, etwa bei Tibber, Octopus oder aWATTar. Die Börsenpreise holt EOS von Energy-Charts."
+      }
+    },
+    "route": {
+      "evcc": {
+        "label": "Über evcc",
+        "help": "Für alle, die evcc schon nutzen: evcc steuert den Speicher, HA-EOS sagt ihm nur, was gerade dran ist. Fällt HA-EOS aus, übernimmt evcc nach einer Minute von selbst wieder."
+      },
+      "ha": {
+        "label": "Über Home Assistant",
+        "help": "Du wählst je Aktion ein Skript, eine Szene oder einen Schalter aus, und die HA-EOS-Integration löst sie aus. Dafür muss die Integration eingerichtet sein."
+      }
+    },
+    "stage": {
+      "off": {
+        "label": "Nur anzeigen",
+        "help": "HA-EOS zeigt, was es tun würde, mehr nicht."
+      },
+      "dry_run": {
+        "label": "Probelauf",
+        "help": "Es wird nichts geschaltet. HA-EOS schreibt mit, was es wann getan hätte. So siehst du ein paar Tage lang, ob dir der Plan gefällt."
+      },
+      "active": {
+        "label": "Aktiv",
+        "help": "HA-EOS schaltet deinen Speicher nach dem Plan."
       }
     }
   },
@@ -320,6 +355,106 @@
           "more": "Ist das Auto nicht angesteckt, lässt HA-EOS es aus dem Plan heraus. Ohne diesen Sensor plant EOS so, als wäre das Auto immer da."
         }
       }
+    },
+    "control": {
+      "title": "Steuerung",
+      "intro": "EOS plant nur. Hier legst du fest, ob und wie aus dem Plan Taten werden. HA-EOS kennt für den Speicher vier Aktionen: Normalbetrieb, Entladen sperren, aus dem Netz laden und ins Netz entladen.",
+      "fields": {
+        "route": {
+          "label": "Wie wird dein Speicher gesteuert?"
+        },
+        "evcc_url": {
+          "label": "Adresse von evcc",
+          "help": "Die Adresse, unter der du evcc im Browser öffnest, mit Port.",
+          "placeholder": "http://192.168.1.10:7070",
+          "more": "HA-EOS sucht evcc beim Öffnen dieses Schritts selbst. Beim Speichern liest HA-EOS nur aus evcc, ob es deinen Speicher steuern kann. Gesendet wird erst in der Stufe „Aktiv“.",
+          "detected": "evcc gefunden.",
+          "not_detected": "evcc nicht von selbst gefunden. Bitte die Adresse eintragen."
+        },
+        "action_normal": {
+          "label": "Normalbetrieb",
+          "choose": "Aktion auswählen",
+          "help": "Wird ausgelöst, wenn der Speicher wieder normal arbeiten soll: aus Überschuss laden, für den Verbrauch entladen.",
+          "more": "Passend sind Skripte, Szenen, Knöpfe und Schalter. Skripte und Szenen werden gestartet, Knöpfe gedrückt, Schalter eingeschaltet. Fällt das Add-on aus, löst die Integration nach zehn Minuten von selbst den Normalbetrieb aus."
+        },
+        "action_hold": {
+          "label": "Entladen sperren",
+          "choose": "Aktion auswählen",
+          "help": "Wird ausgelöst, wenn der Speicher nicht entladen soll. Laden aus PV-Überschuss bleibt erlaubt."
+        },
+        "action_charge": {
+          "label": "Aus dem Netz laden (freiwillig)",
+          "choose": "Aktion auswählen",
+          "help": "Wird ausgelöst, wenn sich Laden aus dem Netz lohnt, etwa bei sehr günstigem Strom. Ohne diese Aktion sperrt HA-EOS in dieser Zeit nur das Entladen."
+        },
+        "stage": {
+          "label": "Wie weit darf HA-EOS gehen?"
+        }
+      }
+    }
+  },
+  "actions": {
+    "normal": "Normalbetrieb",
+    "hold": "Entladen sperren",
+    "charge": "Aus dem Netz laden",
+    "discharge": "Ins Netz entladen"
+  },
+  "control": {
+    "now": "Aktueller Stand",
+    "from_mode": "EOS plant: {mode}",
+    "reasons": {
+      "no_plan": "Es gibt noch keinen Plan.",
+      "stale": "Der letzte Plan ist zu alt, deshalb Normalbetrieb."
+    },
+    "stage_off": "Nur Anzeige. Es wird nichts geschaltet.",
+    "stage_dry_run": "Probelauf. Es wird nichts geschaltet.",
+    "active_evcc": "Aktiv. evcc hat den Auftrag angenommen.",
+    "active_ha": "Aktiv. Die Integration löst die Aktionen in Home Assistant aus.",
+    "active_failed": "Aktiv, aber evcc hat den Auftrag nicht angenommen:",
+    "log_dry": "Das hätte HA-EOS getan",
+    "log_active": "Das hat HA-EOS getan",
+    "ha_needs_integration": "Aktiv, aber die Integration ist nicht verbunden. Ohne sie löst niemand die Aktionen aus."
+  },
+  "link": {
+    "nav": "Integration",
+    "open": "Integration einrichten",
+    "title": "Integration für Home Assistant",
+    "intro": "Mit der Integration bekommt Home Assistant ein Gerät „HA-EOS“ mit richtigen Entitäten. Sie steckt im Add-on, wird mit ihm aktualisiert und findet es von selbst. Du brauchst weder HACS noch einen Token.",
+    "what": "Das bringt sie mit",
+    "features": [
+      "Je Gerät ein Sensor mit dem, was EOS gerade will, in Klartext und mit dem nächsten Wechsel",
+      "Ein Sensor mit der Aktion für den Speicher (Normalbetrieb, Entladen sperren, Netzladen), fertig für eigene Automationen",
+      "Kennzahlen des Plans: PV-Ertrag, Verbrauch, Netzbezug, Einspeisung, Kosten und Erlöse",
+      "Ein Knopf „Neu planen“ und ein Umschalter für die Steuerung (Nur anzeigen, Probelauf, Aktiv)",
+      "Ziel-Ladestand und „Fertig bis“ fürs Auto, einstellbar vom Dashboard oder per Automation",
+      "Eine Störungsmeldung, wenn EOS nicht mehr plant"
+    ],
+    "step_install": "Integration installieren",
+    "install_help": "Kopiert die Integration in den Ordner custom_components/ha_eos deiner Home-Assistant-Konfiguration. Sonst wird dort nichts verändert.",
+    "install": "Integration installieren",
+    "foreign": "In custom_components liegt schon eine HA-EOS-Integration, die nicht von diesem Add-on stammt. Du kannst sie durch die Fassung aus dem Add-on ersetzen.",
+    "replace": "Durch die Fassung aus dem Add-on ersetzen",
+    "step_restart": "Home Assistant neu starten",
+    "restart_help": "Home Assistant lädt neue Integrationen nur beim Start. Der Neustart dauert ein bis zwei Minuten; so lange ist auch diese Seite nicht erreichbar.",
+    "restart": "Home Assistant jetzt neu starten",
+    "restarted": "Ich habe schon neu gestartet",
+    "step_confirm": "In Home Assistant bestätigen",
+    "confirm_help": "Home Assistant meldet jetzt „Neues Gerät gefunden“. Unter Einstellungen → Geräte & Dienste steht HA-EOS bei „Entdeckt“; dort auf „Hinzufügen“ klicken. Diese Seite merkt von selbst, wenn es geklappt hat.",
+    "open_ha": "Geräte & Dienste öffnen",
+    "step_done": "Verbunden",
+    "connected": "Verbunden. Home Assistant nutzt die Integration {version}.",
+    "update": "Die Integration wurde mit dem Add-on aktualisiert. Home Assistant muss einmal neu starten, damit die neue Fassung läuft.",
+    "standalone": "Von selbst geht das nur als Add-on in Home Assistant. Von Hand: den Ordner ha_eos/custom_components/ha_eos aus dem Repository in deine Home-Assistant-Konfiguration kopieren, Home Assistant neu starten, die Integration „HA-EOS“ hinzufügen und die Adresse dieses Dienstes sowie diesen Token eintragen:",
+    "not_mapped": "Das Add-on sieht den Konfigurationsordner von Home Assistant nicht. Bitte das Add-on einmal neu starten; hilft das nicht, melde es als Issue.",
+    "remove_help": "Du brauchst sie nicht mehr? Entferne zuerst den Eintrag „HA-EOS“ unter Geräte & Dienste, dann hier die Dateien.",
+    "remove": "Integration entfernen",
+    "remove_confirm": "Die Dateien der Integration aus Home Assistant entfernen?",
+    "errors": {
+      "foreign": "Dort liegt eine Integration, die nicht von diesem Add-on stammt. Sie wurde nicht angefasst.",
+      "no_bundle": "Die Integration fehlt im Add-on. Bitte das Add-on neu installieren.",
+      "no_config_dir": "Der Konfigurationsordner von Home Assistant ist nicht eingebunden.",
+      "copy_failed": "Die Dateien ließen sich nicht kopieren.",
+      "supervisor": "Der Supervisor hat die Anmeldung abgelehnt."
     }
   }
 }

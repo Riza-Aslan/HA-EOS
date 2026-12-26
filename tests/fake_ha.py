@@ -37,6 +37,12 @@ STATES = {s["entity_id"]: s for s in [
     {"entity_id": "binary_sensor.auto_angesteckt", "state": "on",
      "attributes": {"friendly_name": "Auto angesteckt", "device_class": "plug"},
      "last_updated": NOW, "last_reported": NOW},
+    {"entity_id": "script.akku_normal", "state": "off",
+     "attributes": {"friendly_name": "Akku normal"}, "last_updated": NOW},
+    {"entity_id": "script.akku_sperren", "state": "off",
+     "attributes": {"friendly_name": "Akku Entladen sperren"}, "last_updated": NOW},
+    {"entity_id": "scene.akku_netzladen", "state": "unknown",
+     "attributes": {"friendly_name": "Akku Netzladen"}, "last_updated": NOW},
     sensor("sensor.boese", "1", "kWh", "<img src=x onerror=alert(1)>", "energy", "total_increasing"),
 ]}
 ENERGY = {"energy_sources": [
@@ -81,6 +87,41 @@ async def set_state(entity_id: str, request: Request, authorization: str = Heade
     check(authorization)
     STATES[entity_id] = {"entity_id": entity_id, **(await request.json())}
     return STATES[entity_id]
+
+
+@app.delete("/api/states/{entity_id}")
+async def remove_state(entity_id: str, authorization: str = Header("")):
+    check(authorization)
+    if STATES.pop(entity_id, None) is None:
+        raise HTTPException(404)
+    return {}
+
+
+SERVICE_CALLS: list[tuple[str, str, dict]] = []
+DISCOVERY: list[dict] = []
+
+
+@app.post("/api/services/{domain}/{service}")
+async def call_service(domain: str, service: str, request: Request,
+                       authorization: str = Header("")):
+    check(authorization)
+    SERVICE_CALLS.append((domain, service, await request.json()))
+    return []
+
+
+@app.post("/discovery")
+async def discovery(request: Request, authorization: str = Header("")):
+    """The Supervisor's endpoint, here for convenience."""
+    if authorization not in ("Bearer supervisor", f"Bearer {TOKEN}"):
+        raise HTTPException(401)
+    DISCOVERY.append(await request.json())
+    return {"result": "ok", "data": {"uuid": "0123456789abcdef0123456789abcdef"}}
+
+
+@app.delete("/discovery/{uuid}")
+async def discovery_remove(uuid: str):
+    DISCOVERY.clear()
+    return {"result": "ok", "data": {}}
 
 
 @app.websocket("/api/websocket")

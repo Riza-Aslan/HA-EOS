@@ -1,0 +1,64 @@
+{
+  "entity": {
+    "sensor": {
+      "battery_mode": {
+        "default": "mdi:home-battery"
+      },
+      "ev_mode": {
+        "default": "mdi:car-electric"
+      },
+      "device_mode": {
+        "default": "mdi:tune"
+      },
+      "battery_action": {
+        "default": "mdi:battery-sync",
+        "state": {
+          "hold": "mdi:battery-lock",
+          "charge": "mdi:battery-charging",
+          "discharge": "mdi:battery-arrow-up"
+        }
+      },
+      "last_plan": {
+        "default": "mdi:calendar-clock"
+      },
+      "plan_pv": {
+        "default": "mdi:solar-power"
+      },
+      "plan_load": {
+        "default": "mdi:home-lightning-bolt"
+      },
+      "plan_grid_import": {
+        "default": "mdi:transmission-tower-import"
+      },
+      "plan_grid_export": {
+        "default": "mdi:transmission-tower-export"
+      },
+      "plan_costs": {
+        "default": "mdi:cash-minus"
+      },
+      "plan_revenue": {
+        "default": "mdi:cash-plus"
+      }
+    },
+    "button": {
+      "replan": {
+        "default": "mdi:refresh"
+      }
+    },
+    "select": {
+      "control_stage": {
+        "default": "mdi:shield-check"
+      }
+    },
+    "number": {
+      "ev_target_soc": {
+        "default": "mdi:battery-charging-80"
+      }
+    },
+    "time": {
+      "ev_ready_by": {
+        "default": "mdi:clock-check"
+      }
+    }
+  }
+}

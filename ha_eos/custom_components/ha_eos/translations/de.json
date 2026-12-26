@@ -1,0 +1,330 @@
+{
+  "config": {
+    "flow_title": "HA-EOS",
+    "step": {
+      "hassio_confirm": {
+        "title": "HA-EOS-Add-on gefunden",
+        "description": "Möchtest du Home Assistant mit dem HA-EOS-Add-on verbinden? Du bekommst ein Gerät mit dem Plan von EOS, einem Knopf zum Neuplanen und den Einstellungen für Speicher und Auto."
+      },
+      "user": {
+        "title": "Mit HA-EOS verbinden",
+        "description": "Mit dem HA-EOS-Add-on brauchst du dieses Formular nicht: Öffne das Add-on und wähle „Integration“, es richtet alles ein. Nutze das Formular nur, wenn HA-EOS woanders läuft. Adresse und Token stehen dort auf der Seite „Integration“.",
+        "data": {
+          "url": "Adresse",
+          "token": "Token"
+        },
+        "data_description": {
+          "url": "Zum Beispiel http://192.168.1.10:8099",
+          "token": "Steht in HA-EOS auf der Seite „Integration“"
+        }
+      },
+      "reauth_confirm": {
+        "title": "HA-EOS braucht einen neuen Token",
+        "description": "Das Add-on nimmt den gespeicherten Token nicht mehr an. Ein Neustart des Add-ons behebt das normalerweise von selbst. Sonst trage den Token von dessen Seite „Integration“ ein.",
+        "data": {
+          "token": "Token"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "HA-EOS antwortet nicht. Läuft das Add-on?",
+      "invalid_auth": "HA-EOS nimmt den Token nicht an."
+    },
+    "abort": {
+      "already_configured": "HA-EOS ist bereits eingerichtet.",
+      "reauth_successful": "Der neue Token funktioniert."
+    }
+  },
+  "issues": {
+    "restart_required": {
+      "title": "Home Assistant neu starten, um das HA-EOS-Update abzuschließen",
+      "description": "Das HA-EOS-Add-on wurde aktualisiert und hat eine neue Fassung dieser Integration mitgebracht. Sie liegt schon bereit und läuft ab dem nächsten Neustart von Home Assistant. Bis dahin funktioniert alles wie bisher."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "battery_mode": {
+        "name": "Speicher Modus",
+        "state": {
+          "idle": "Ruhen",
+          "self_consumption": "Eigenverbrauch",
+          "non_export": "Aus PV laden, nicht entladen",
+          "peak_shaving": "Lastspitzen kappen",
+          "grid_support_export": "Ins Netz entladen",
+          "grid_support_import": "Aus dem Netz laden",
+          "frequency_regulation": "Frequenzregelung",
+          "ramp_rate_control": "Rampenbegrenzung",
+          "reserve_backup": "Notstromreserve",
+          "outage_supply": "Ersatzstrom",
+          "forced_charge": "Aus dem Netz laden",
+          "forced_discharge": "Erzwungenes Entladen",
+          "fault": "Störung"
+        },
+        "state_attributes": {
+          "next_mode": {
+            "name": "Nächster Modus",
+            "state": {
+              "idle": "Ruhen",
+              "self_consumption": "Eigenverbrauch",
+              "non_export": "Aus PV laden, nicht entladen",
+              "peak_shaving": "Lastspitzen kappen",
+              "grid_support_export": "Ins Netz entladen",
+              "grid_support_import": "Aus dem Netz laden",
+              "frequency_regulation": "Frequenzregelung",
+              "ramp_rate_control": "Rampenbegrenzung",
+              "reserve_backup": "Notstromreserve",
+              "outage_supply": "Ersatzstrom",
+              "forced_charge": "Aus dem Netz laden",
+              "forced_discharge": "Erzwungenes Entladen",
+              "fault": "Störung"
+            }
+          },
+          "next_change": {
+            "name": "Nächster Wechsel"
+          },
+          "since": {
+            "name": "Seit"
+          },
+          "factor": {
+            "name": "Leistungsanteil"
+          }
+        }
+      },
+      "ev_mode": {
+        "name": "Auto Modus",
+        "state": {
+          "idle": "Ruhen",
+          "self_consumption": "Eigenverbrauch",
+          "non_export": "Aus PV laden, nicht entladen",
+          "peak_shaving": "Lastspitzen kappen",
+          "grid_support_export": "Ins Netz entladen",
+          "grid_support_import": "Aus dem Netz laden",
+          "frequency_regulation": "Frequenzregelung",
+          "ramp_rate_control": "Rampenbegrenzung",
+          "reserve_backup": "Notstromreserve",
+          "outage_supply": "Ersatzstrom",
+          "forced_charge": "Aus dem Netz laden",
+          "forced_discharge": "Erzwungenes Entladen",
+          "fault": "Störung"
+        },
+        "state_attributes": {
+          "next_mode": {
+            "name": "Nächster Modus",
+            "state": {
+              "idle": "Ruhen",
+              "self_consumption": "Eigenverbrauch",
+              "non_export": "Aus PV laden, nicht entladen",
+              "peak_shaving": "Lastspitzen kappen",
+              "grid_support_export": "Ins Netz entladen",
+              "grid_support_import": "Aus dem Netz laden",
+              "frequency_regulation": "Frequenzregelung",
+              "ramp_rate_control": "Rampenbegrenzung",
+              "reserve_backup": "Notstromreserve",
+              "outage_supply": "Ersatzstrom",
+              "forced_charge": "Aus dem Netz laden",
+              "forced_discharge": "Erzwungenes Entladen",
+              "fault": "Störung"
+            }
+          },
+          "next_change": {
+            "name": "Nächster Wechsel"
+          },
+          "since": {
+            "name": "Seit"
+          },
+          "factor": {
+            "name": "Leistungsanteil"
+          }
+        }
+      },
+      "device_mode": {
+        "name": "{device} Modus",
+        "state": {
+          "idle": "Ruhen",
+          "self_consumption": "Eigenverbrauch",
+          "non_export": "Aus PV laden, nicht entladen",
+          "peak_shaving": "Lastspitzen kappen",
+          "grid_support_export": "Ins Netz entladen",
+          "grid_support_import": "Aus dem Netz laden",
+          "frequency_regulation": "Frequenzregelung",
+          "ramp_rate_control": "Rampenbegrenzung",
+          "reserve_backup": "Notstromreserve",
+          "outage_supply": "Ersatzstrom",
+          "forced_charge": "Aus dem Netz laden",
+          "forced_discharge": "Erzwungenes Entladen",
+          "fault": "Störung"
+        },
+        "state_attributes": {
+          "next_mode": {
+            "name": "Nächster Modus",
+            "state": {
+              "idle": "Ruhen",
+              "self_consumption": "Eigenverbrauch",
+              "non_export": "Aus PV laden, nicht entladen",
+              "peak_shaving": "Lastspitzen kappen",
+              "grid_support_export": "Ins Netz entladen",
+              "grid_support_import": "Aus dem Netz laden",
+              "frequency_regulation": "Frequenzregelung",
+              "ramp_rate_control": "Rampenbegrenzung",
+              "reserve_backup": "Notstromreserve",
+              "outage_supply": "Ersatzstrom",
+              "forced_charge": "Aus dem Netz laden",
+              "forced_discharge": "Erzwungenes Entladen",
+              "fault": "Störung"
+            }
+          },
+          "next_change": {
+            "name": "Nächster Wechsel"
+          },
+          "since": {
+            "name": "Seit"
+          },
+          "factor": {
+            "name": "Leistungsanteil"
+          }
+        }
+      },
+      "battery_action": {
+        "name": "Speicher Aktion",
+        "state": {
+          "normal": "Normalbetrieb",
+          "hold": "Entladen sperren",
+          "charge": "Aus dem Netz laden",
+          "discharge": "Ins Netz entladen"
+        },
+        "state_attributes": {
+          "eos_mode": {
+            "name": "EOS-Modus",
+            "state": {
+              "idle": "Ruhen",
+              "self_consumption": "Eigenverbrauch",
+              "non_export": "Aus PV laden, nicht entladen",
+              "peak_shaving": "Lastspitzen kappen",
+              "grid_support_export": "Ins Netz entladen",
+              "grid_support_import": "Aus dem Netz laden",
+              "frequency_regulation": "Frequenzregelung",
+              "ramp_rate_control": "Rampenbegrenzung",
+              "reserve_backup": "Notstromreserve",
+              "outage_supply": "Ersatzstrom",
+              "forced_charge": "Aus dem Netz laden",
+              "forced_discharge": "Erzwungenes Entladen",
+              "fault": "Störung"
+            }
+          },
+          "reason": {
+            "name": "Grund",
+            "state": {
+              "no_plan": "Noch kein Plan",
+              "stale": "Plan zu alt"
+            }
+          },
+          "stage": {
+            "name": "Steuerung",
+            "state": {
+              "off": "Nur anzeigen",
+              "dry_run": "Probelauf",
+              "active": "Aktiv"
+            }
+          },
+          "route": {
+            "name": "Gesteuert über",
+            "state": {
+              "none": "Nichts",
+              "evcc": "evcc",
+              "ha": "Home Assistant"
+            }
+          },
+          "applied": {
+            "name": "Ausgeführt"
+          },
+          "error": {
+            "name": "Fehler"
+          },
+          "since": {
+            "name": "Seit"
+          },
+          "triggered": {
+            "name": "Zuletzt ausgelöst"
+          },
+          "triggered_at": {
+            "name": "Ausgelöst um"
+          }
+        }
+      },
+      "last_plan": {
+        "name": "Letzter Plan",
+        "state_attributes": {
+          "valid_until": {
+            "name": "Gültig bis"
+          },
+          "forecast": {
+            "name": "Vorhersage"
+          }
+        }
+      },
+      "plan_pv": {
+        "name": "Geplanter PV-Ertrag"
+      },
+      "plan_load": {
+        "name": "Geplanter Verbrauch"
+      },
+      "plan_grid_import": {
+        "name": "Geplanter Netzbezug"
+      },
+      "plan_grid_export": {
+        "name": "Geplante Einspeisung"
+      },
+      "plan_costs": {
+        "name": "Geplante Kosten"
+      },
+      "plan_revenue": {
+        "name": "Geplante Erlöse"
+      }
+    },
+    "binary_sensor": {
+      "problem": {
+        "name": "Planung",
+        "state_attributes": {
+          "cause": {
+            "name": "Ursache",
+            "state": {
+              "setup_unfinished": "Einrichtung nicht abgeschlossen",
+              "eos_down": "EOS läuft nicht",
+              "run_failed": "Letzter Lauf fehlgeschlagen",
+              "plan_stale": "Plan zu alt",
+              "control_failed": "Speicher ließ sich nicht schalten"
+            }
+          },
+          "detail": {
+            "name": "Detail"
+          }
+        }
+      }
+    },
+    "button": {
+      "replan": {
+        "name": "Neu planen"
+      }
+    },
+    "select": {
+      "control_stage": {
+        "name": "Speicher Steuerung",
+        "state": {
+          "off": "Nur anzeigen",
+          "dry_run": "Probelauf",
+          "active": "Aktiv"
+        }
+      }
+    },
+    "number": {
+      "ev_target_soc": {
+        "name": "Auto Ziel-Ladestand"
+      }
+    },
+    "time": {
+      "ev_ready_by": {
+        "name": "Auto fertig bis"
+      }
+    }
+  }
+}

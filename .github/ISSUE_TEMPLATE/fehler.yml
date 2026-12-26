@@ -1,0 +1,41 @@
+name: Fehler melden / Bug report
+description: Etwas funktioniert nicht wie beschrieben. Deutsch oder Englisch, beides ist recht.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Danke fürs Melden. Fragen zu EOS selbst (Prognosen, Optimierung, EOSdash) sind im
+        [Akkudoktor-Forum](https://akkudoktor.net/c/akkudoktor-eos/fragen-und-hilfe/85) besser aufgehoben.
+  - type: input
+    id: version
+    attributes:
+      label: Version von HA-EOS
+      placeholder: "0.3.0"
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Wo tritt es auf?
+      options:
+        - Einrichtungsassistent
+        - Integration (Entitäten in Home Assistant)
+        - Steuerung über evcc
+        - Steuerung über Home Assistant
+        - Installation oder Start des Add-ons
+        - Etwas anderes
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: Was ist passiert, und was hast du erwartet?
+    validations:
+      required: true
+  - type: textarea
+    id: log
+    attributes:
+      label: Protokoll des Add-ons
+      description: Einstellungen → Add-ons → HA-EOS → Protokoll. Bitte vorher auf Privates durchsehen.
+      render: text

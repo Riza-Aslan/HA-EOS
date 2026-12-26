@@ -20,6 +20,11 @@ class Settings:
     data_dir: Path
     start_eos: bool
     bridge_interval: int
+    control_interval: int
+    supervisor_url: str
+    supervisor_token: str
+    ha_config_dir: Path
+    integration_src: Path
 
     @classmethod
     def from_env(cls) -> "Settings":
@@ -40,4 +45,12 @@ class Settings:
             data_dir=Path(env.get("HA_EOS_DATA_DIR", "/data/ha_eos")),
             start_eos=env.get("HA_EOS_START_EOS", "1") != "0",
             bridge_interval=int(env.get("HA_EOS_BRIDGE_INTERVAL", "300")),
+            control_interval=int(env.get("HA_EOS_CONTROL_INTERVAL", "30")),
+            supervisor_url=env.get("HA_EOS_SUPERVISOR_URL", "http://supervisor").rstrip("/"),
+            supervisor_token=env.get("SUPERVISOR_TOKEN", ""),
+            # The Home Assistant configuration folder, mapped into the add-on. The
+            # integration is copied to custom_components/ in there, on request only.
+            ha_config_dir=Path(env.get("HA_EOS_HA_CONFIG_DIR", "/homeassistant")),
+            integration_src=Path(env.get("HA_EOS_INTEGRATION_SRC",
+                                         "/opt/ha_eos_integration/ha_eos")),
         )

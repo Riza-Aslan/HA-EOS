@@ -1,0 +1,330 @@
+{
+  "config": {
+    "flow_title": "HA-EOS",
+    "step": {
+      "hassio_confirm": {
+        "title": "HA-EOS add-on found",
+        "description": "Do you want to connect Home Assistant to the HA-EOS add-on? You get a device with the plan of EOS, a button to plan now and the controls for your battery and car."
+      },
+      "user": {
+        "title": "Connect to HA-EOS",
+        "description": "With the HA-EOS add-on you do not need this form: open the add-on and choose \"Integration\", it sets everything up. Use the form only if HA-EOS runs somewhere else. Address and token are shown on the add-on's \"Integration\" page.",
+        "data": {
+          "url": "Address",
+          "token": "Token"
+        },
+        "data_description": {
+          "url": "For example http://192.168.1.10:8099",
+          "token": "Shown on the \"Integration\" page of HA-EOS"
+        }
+      },
+      "reauth_confirm": {
+        "title": "HA-EOS needs a new token",
+        "description": "The add-on no longer accepts the stored token. Restarting the add-on normally fixes this by itself. Otherwise enter the token from its \"Integration\" page.",
+        "data": {
+          "token": "Token"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "HA-EOS does not answer. Is the add-on running?",
+      "invalid_auth": "HA-EOS does not accept the token."
+    },
+    "abort": {
+      "already_configured": "HA-EOS is already set up.",
+      "reauth_successful": "The new token works."
+    }
+  },
+  "issues": {
+    "restart_required": {
+      "title": "Restart Home Assistant to finish the HA-EOS update",
+      "description": "The HA-EOS add-on was updated and brought a new version of this integration. It is already in place and starts with the next restart of Home Assistant. Until then everything keeps working as before."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "battery_mode": {
+        "name": "Battery mode",
+        "state": {
+          "idle": "Idle",
+          "self_consumption": "Self-consumption",
+          "non_export": "Charge from PV, no discharging",
+          "peak_shaving": "Peak shaving",
+          "grid_support_export": "Discharge to the grid",
+          "grid_support_import": "Charge from the grid",
+          "frequency_regulation": "Frequency regulation",
+          "ramp_rate_control": "Ramp rate control",
+          "reserve_backup": "Backup reserve",
+          "outage_supply": "Outage supply",
+          "forced_charge": "Charge from the grid",
+          "forced_discharge": "Forced discharge",
+          "fault": "Fault"
+        },
+        "state_attributes": {
+          "next_mode": {
+            "name": "Next mode",
+            "state": {
+              "idle": "Idle",
+              "self_consumption": "Self-consumption",
+              "non_export": "Charge from PV, no discharging",
+              "peak_shaving": "Peak shaving",
+              "grid_support_export": "Discharge to the grid",
+              "grid_support_import": "Charge from the grid",
+              "frequency_regulation": "Frequency regulation",
+              "ramp_rate_control": "Ramp rate control",
+              "reserve_backup": "Backup reserve",
+              "outage_supply": "Outage supply",
+              "forced_charge": "Charge from the grid",
+              "forced_discharge": "Forced discharge",
+              "fault": "Fault"
+            }
+          },
+          "next_change": {
+            "name": "Next change"
+          },
+          "since": {
+            "name": "Since"
+          },
+          "factor": {
+            "name": "Power factor"
+          }
+        }
+      },
+      "ev_mode": {
+        "name": "Car mode",
+        "state": {
+          "idle": "Idle",
+          "self_consumption": "Self-consumption",
+          "non_export": "Charge from PV, no discharging",
+          "peak_shaving": "Peak shaving",
+          "grid_support_export": "Discharge to the grid",
+          "grid_support_import": "Charge from the grid",
+          "frequency_regulation": "Frequency regulation",
+          "ramp_rate_control": "Ramp rate control",
+          "reserve_backup": "Backup reserve",
+          "outage_supply": "Outage supply",
+          "forced_charge": "Charge from the grid",
+          "forced_discharge": "Forced discharge",
+          "fault": "Fault"
+        },
+        "state_attributes": {
+          "next_mode": {
+            "name": "Next mode",
+            "state": {
+              "idle": "Idle",
+              "self_consumption": "Self-consumption",
+              "non_export": "Charge from PV, no discharging",
+              "peak_shaving": "Peak shaving",
+              "grid_support_export": "Discharge to the grid",
+              "grid_support_import": "Charge from the grid",
+              "frequency_regulation": "Frequency regulation",
+              "ramp_rate_control": "Ramp rate control",
+              "reserve_backup": "Backup reserve",
+              "outage_supply": "Outage supply",
+              "forced_charge": "Charge from the grid",
+              "forced_discharge": "Forced discharge",
+              "fault": "Fault"
+            }
+          },
+          "next_change": {
+            "name": "Next change"
+          },
+          "since": {
+            "name": "Since"
+          },
+          "factor": {
+            "name": "Power factor"
+          }
+        }
+      },
+      "device_mode": {
+        "name": "{device} mode",
+        "state": {
+          "idle": "Idle",
+          "self_consumption": "Self-consumption",
+          "non_export": "Charge from PV, no discharging",
+          "peak_shaving": "Peak shaving",
+          "grid_support_export": "Discharge to the grid",
+          "grid_support_import": "Charge from the grid",
+          "frequency_regulation": "Frequency regulation",
+          "ramp_rate_control": "Ramp rate control",
+          "reserve_backup": "Backup reserve",
+          "outage_supply": "Outage supply",
+          "forced_charge": "Charge from the grid",
+          "forced_discharge": "Forced discharge",
+          "fault": "Fault"
+        },
+        "state_attributes": {
+          "next_mode": {
+            "name": "Next mode",
+            "state": {
+              "idle": "Idle",
+              "self_consumption": "Self-consumption",
+              "non_export": "Charge from PV, no discharging",
+              "peak_shaving": "Peak shaving",
+              "grid_support_export": "Discharge to the grid",
+              "grid_support_import": "Charge from the grid",
+              "frequency_regulation": "Frequency regulation",
+              "ramp_rate_control": "Ramp rate control",
+              "reserve_backup": "Backup reserve",
+              "outage_supply": "Outage supply",
+              "forced_charge": "Charge from the grid",
+              "forced_discharge": "Forced discharge",
+              "fault": "Fault"
+            }
+          },
+          "next_change": {
+            "name": "Next change"
+          },
+          "since": {
+            "name": "Since"
+          },
+          "factor": {
+            "name": "Power factor"
+          }
+        }
+      },
+      "battery_action": {
+        "name": "Battery action",
+        "state": {
+          "normal": "Normal operation",
+          "hold": "Hold discharge",
+          "charge": "Charge from the grid",
+          "discharge": "Discharge to the grid"
+        },
+        "state_attributes": {
+          "eos_mode": {
+            "name": "EOS mode",
+            "state": {
+              "idle": "Idle",
+              "self_consumption": "Self-consumption",
+              "non_export": "Charge from PV, no discharging",
+              "peak_shaving": "Peak shaving",
+              "grid_support_export": "Discharge to the grid",
+              "grid_support_import": "Charge from the grid",
+              "frequency_regulation": "Frequency regulation",
+              "ramp_rate_control": "Ramp rate control",
+              "reserve_backup": "Backup reserve",
+              "outage_supply": "Outage supply",
+              "forced_charge": "Charge from the grid",
+              "forced_discharge": "Forced discharge",
+              "fault": "Fault"
+            }
+          },
+          "reason": {
+            "name": "Reason",
+            "state": {
+              "no_plan": "No plan yet",
+              "stale": "Plan too old"
+            }
+          },
+          "stage": {
+            "name": "Control",
+            "state": {
+              "off": "Show only",
+              "dry_run": "Dry run",
+              "active": "Active"
+            }
+          },
+          "route": {
+            "name": "Controlled through",
+            "state": {
+              "none": "Nothing",
+              "evcc": "evcc",
+              "ha": "Home Assistant"
+            }
+          },
+          "applied": {
+            "name": "Carried out"
+          },
+          "error": {
+            "name": "Error"
+          },
+          "since": {
+            "name": "Since"
+          },
+          "triggered": {
+            "name": "Last triggered"
+          },
+          "triggered_at": {
+            "name": "Triggered at"
+          }
+        }
+      },
+      "last_plan": {
+        "name": "Last plan",
+        "state_attributes": {
+          "valid_until": {
+            "name": "Valid until"
+          },
+          "forecast": {
+            "name": "Forecast"
+          }
+        }
+      },
+      "plan_pv": {
+        "name": "Planned PV yield"
+      },
+      "plan_load": {
+        "name": "Planned consumption"
+      },
+      "plan_grid_import": {
+        "name": "Planned grid import"
+      },
+      "plan_grid_export": {
+        "name": "Planned feed-in"
+      },
+      "plan_costs": {
+        "name": "Planned costs"
+      },
+      "plan_revenue": {
+        "name": "Planned revenue"
+      }
+    },
+    "binary_sensor": {
+      "problem": {
+        "name": "Planning",
+        "state_attributes": {
+          "cause": {
+            "name": "Cause",
+            "state": {
+              "setup_unfinished": "Setup not finished",
+              "eos_down": "EOS is not running",
+              "run_failed": "Last run failed",
+              "plan_stale": "Plan too old",
+              "control_failed": "Battery could not be switched"
+            }
+          },
+          "detail": {
+            "name": "Detail"
+          }
+        }
+      }
+    },
+    "button": {
+      "replan": {
+        "name": "Plan now"
+      }
+    },
+    "select": {
+      "control_stage": {
+        "name": "Battery control",
+        "state": {
+          "off": "Show only",
+          "dry_run": "Dry run",
+          "active": "Active"
+        }
+      }
+    },
+    "number": {
+      "ev_target_soc": {
+        "name": "Car target charge level"
+      }
+    },
+    "time": {
+      "ev_ready_by": {
+        "name": "Car ready by"
+      }
+    }
+  }
+}

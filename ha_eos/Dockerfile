@@ -6,6 +6,8 @@ FROM akkudoktor/eos:0.4.0rc6
 ARG BUILD_VERSION=dev
 
 COPY app/ /opt/ha_eos/
+# The Home Assistant integration travels with the add-on, so both always match.
+COPY custom_components/ha_eos/ /opt/ha_eos_integration/ha_eos/
 
 ENV PYTHONPATH=/opt/ha_eos \
     PYTHONUNBUFFERED=1

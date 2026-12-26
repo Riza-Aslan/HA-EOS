@@ -14,7 +14,8 @@ def state(answers=None, done=(), skipped=()):
 def test_steps_follow_the_plant():
     ids = lambda answers: [s["id"] for s in wizard.progress(state(answers))]  # noqa: E731
     assert ids({}) == ["location", "plant", "price", "load", "meters"]
-    assert ids(PV_AND_BATTERY) == ["location", "plant", "pv", "battery", "price", "load", "meters"]
+    assert ids(PV_AND_BATTERY) == ["location", "plant", "pv", "battery", "price", "load", "meters",
+                                   "control"]  # only a battery can be controlled
 
 
 def test_only_optional_steps_may_stay_open():

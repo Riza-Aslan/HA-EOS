@@ -1,5 +1,8 @@
 # Notices
 
+HA-EOS is an independent community project. It is not affiliated with or endorsed by the
+Akkudoktor-EOS project, evcc or Home Assistant. All names belong to their owners.
+
 ## dr-apple/eos-ha
 
 Parts of `ha_eos/app/ha_eos/` come from or follow https://github.com/dr-apple/eos-ha:

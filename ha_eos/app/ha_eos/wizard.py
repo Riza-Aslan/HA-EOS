@@ -83,6 +83,18 @@ STEPS: list[dict[str, Any]] = [
         {"key": "grid_export_entities", "type": "entities", "required": False},
         {"key": "pv_production_entities", "type": "entities", "required": False, "needs": "has_pv"},
     ]},
+    # What should happen with the battery when the plan says so. Without this
+    # step HA-EOS only shows the plan.
+    {"id": "control", "needs": "has_battery", "optional": True, "fields": [
+        {"key": "route", "type": "select", "options": ["evcc", "ha"], "default": "evcc"},
+        {"key": "evcc_url", "type": "url", "max_len": 200, "show_if": {"route": "evcc"},
+         "detect": "api/control/evcc/detect"},
+        {"key": "action_normal", "type": "entity", "show_if": {"route": "ha"}},
+        {"key": "action_hold", "type": "entity", "show_if": {"route": "ha"}},
+        {"key": "action_charge", "type": "entity", "required": False, "show_if": {"route": "ha"}},
+        {"key": "stage", "type": "select", "options": ["off", "dry_run", "active"],
+         "default": "dry_run"},
+    ]},
 ]
 STEP_IDS = [s["id"] for s in STEPS]
 
@@ -132,6 +144,13 @@ def _field(spec: dict[str, Any], raw: Any, values: dict[str, Any]) -> tuple[Any,
         return f"{int(parts[0]):02d}:{int(parts[1]):02d}", None
     if kind == "text":
         return str(raw).strip()[: spec.get("max_len", 80)], None
+    if kind == "url":
+        url = str(raw).strip().rstrip("/")
+        scheme, _, rest = url.partition("://")
+        if (scheme not in ("http", "https") or not rest or len(url) > spec.get("max_len", 200)
+                or any(c.isspace() or c in "\"'<>" for c in url)):
+            return None, "url"
+        return url, None
     if kind == "select":
         return (raw, None) if raw in spec["options"] else (None, "choice")
     if kind == "entity":

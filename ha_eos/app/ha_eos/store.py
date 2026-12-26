@@ -8,7 +8,9 @@ from pathlib import Path
 from typing import Any
 
 EMPTY: dict[str, Any] = {"answers": {}, "done": [], "skipped": [], "last_run": None,
-                         "finished": None}
+                         "finished": None,
+                         # the Home Assistant integration: wanted by the user? its access token
+                         "integration": {"enabled": False, "token": None, "discovery": None}}
 
 
 class Store:

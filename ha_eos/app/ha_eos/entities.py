@@ -11,12 +11,18 @@ FIELD_KINDS: dict[str, tuple[str, str | None]] = {
     "soc_entity": ("soc", None),
     "ev_soc_entity": ("soc", None),
     "ev_plugged_entity": ("plug", None),
+    "action_normal": ("action", None),
+    "action_hold": ("action", None),
+    "action_charge": ("action", None),
     "load_meter_entities": ("energy", None),
     "grid_import_entities": ("energy", "grid_import"),
     "grid_export_entities": ("energy", "grid_export"),
     "pv_production_entities": ("energy", "pv_production"),
 }
 SOC_DOMAINS = {"sensor", "number", "input_number"}
+# Things Home Assistant can "run": pressed or switched on when the action is due.
+ACTION_DOMAINS = {"script", "scene", "button", "input_button", "switch", "input_boolean",
+                  "automation"}
 
 
 def is_candidate(kind: str, entity: dict[str, Any]) -> bool:
@@ -25,6 +31,8 @@ def is_candidate(kind: str, entity: dict[str, Any]) -> bool:
     domain = entity_id.split(".", 1)[0]
     attrs = entity.get("attributes") or {}
     unit = str(attrs.get("unit_of_measurement") or "").lower()
+    if kind == "action":
+        return domain in ACTION_DOMAINS
     if kind == "plug":
         return domain == "input_boolean" or (
             domain == "binary_sensor"

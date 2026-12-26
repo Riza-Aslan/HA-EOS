@@ -19,6 +19,23 @@ jobs:
       - run: pip install -r requirements-dev.txt
       - run: python -m pytest -q tests
 
+  integration:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install -r requirements-integration.txt
+      - name: The integration against the real add-on app
+        run: python -m pytest -q -c tests_integration/pytest.ini tests_integration
+
+  hassfest:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: home-assistant/actions/hassfest@master
+
   image:
     runs-on: ubuntu-latest
     steps:
@@ -35,6 +52,9 @@ jobs:
           done
           docker logs plain
           exit 1
+      - name: The integration travels with the image
+        run: |
+          docker exec plain python -c 'import json; m = json.load(open("/opt/ha_eos_integration/ha_eos/manifest.json")); import ha_eos; assert m["version"] == ha_eos.__version__, m; print(m["version"])'
       - name: Add-on mode, only the ingress proxy gets in
         run: |
           docker run -d --name addon -e SUPERVISOR_TOKEN=ci -p 8099:8099 ha-eos
@@ -48,3 +68,6 @@ jobs:
           code=$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8099/api/state)
           echo "from outside: $code"
           test "$code" = 403
+          code=$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8099/integration/state)
+          echo "integration interface without token: $code"
+          test "$code" = 401

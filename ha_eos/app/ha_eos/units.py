@@ -88,6 +88,11 @@ def check(kind: str, entity: dict[str, Any] | None) -> dict[str, Any]:
     raw = str(entity.get("state"))
     params: dict[str, Any] = {"state": raw, "unit": unit}
 
+    if kind == "action":
+        # Scenes and buttons report "unknown" until first used; that is fine.
+        gone = raw.strip().lower() == "unavailable"
+        return {"level": "error" if gone else "ok",
+                "code": "unavailable" if gone else "action_ok", "params": params}
     if raw.strip().lower() in UNAVAILABLE:
         return {"level": "error", "code": "unavailable", "params": params}
     if kind == "plug":
